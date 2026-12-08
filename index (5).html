@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Construções com régua e compasso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: professor ao quadro — calmo, preciso, passo a passo
+   IDEA: a folha de desenho geométrico, com as marcas do compasso visíveis
+   PICTURE: a própria construção, animada, ocupando a maior parte da tela
+   COLOUR/TYPE: papel branco, grafite; uma cor fixa por ferramenta; Atkinson Hyperlegible
+   LAYOUT: menu de questões | figura grande | passo atual e controles */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f2ed,#14161b);--paper:light-dark(#ffffff,#1c1f26);--ink:light-dark(#1d1f24,#ebe9e3);
+--mut:light-dark(#5d626b,#a6aab2);--rule:light-dark(#e2ded4,#2f333c);--grid:light-dark(#eef0f3,#23272f);
+--cmp:light-dark(#d1166b,#ff6fae);--mtz:light-dark(#6d28d9,#b59cff);--bis:light-dark(#0f766e,#4fd1c5);
+--alt:light-dark(#1d4ed8,#80a6ff);--med:light-dark(#c2410c,#ffa066);--res:light-dark(#15803d,#4ade80);
+--prol:light-dark(#8b8f97,#7d828c);--eul:light-dark(#b91c1c,#f87171);--top:light-dark(#1d1f24,#0d0f13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit}
+.top{background:var(--top);color:#f4f2ed;display:flex;align-items:center;gap:16px;padding:14px max(3vw,16px);flex-wrap:wrap}
+.top svg{flex:none}
+.top h1{font-size:clamp(20px,2.4vw,28px);line-height:1.1;margin:0}
+.top p{margin:2px 0 0;color:#b9bcc3;font-size:14px}
+.top .grow{flex:1}
+.who{margin-top:4px;font-size:15px;font-weight:700;color:#ff9cc6}
+.tbtn{background:transparent;border:1px solid #4a4e58;color:#f4f2ed;border-radius:10px;padding:9px 14px;min-height:44px;cursor:pointer}
+.tbtn:hover{border-color:#f4f2ed}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:calc(100vh - 80px)}
+nav{border-right:1px solid var(--rule);padding:14px 10px;background:var(--paper)}
+nav h4{font-size:13px;color:var(--mut);margin:16px 10px 6px;font-weight:700}
+nav h4:first-child{margin-top:2px}
+nav a{display:flex;gap:8px;align-items:baseline;padding:8px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.3}
+nav a small{color:var(--mut);font-size:13px;flex:none;width:34px}
+nav a:hover{background:var(--bg)}
+nav a.on{background:var(--ink);color:var(--paper)}nav a.on small{color:inherit;opacity:.75}
+main{padding:clamp(14px,2.2vw,28px);max-width:1500px}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--ink);color:var(--paper)}
+h2{font-size:clamp(24px,3vw,36px);line-height:1.08;margin:8px 0 6px;text-wrap:balance}
+.enun{margin:0 0 16px;color:var(--mut);max-width:80ch}
+.stage{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px;align-items:start}
+.fig{background:var(--paper);border:1px solid var(--rule);border-radius:14px;overflow:hidden}
+#svg{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button,a,summary,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.figbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid var(--rule)}
+.pbtn{border:1px solid var(--rule);background:var(--bg);border-radius:99px;padding:7px 13px;cursor:pointer;font-size:14px;min-height:38px}
+.pbtn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.info{font-size:14px;color:var(--mut);flex-basis:100%}
+.side{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:16px 18px}
+.stepno{font-size:13px;color:var(--mut);font-weight:700}
+.card h3{font-size:22px;line-height:1.15;margin:4px 0 8px}
+.stx{font-size:17px}
+.warn{display:inline-block;margin-top:6px;color:var(--eul)}
+.ctrl{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.btn{min-height:48px;border-radius:12px;border:1px solid var(--rule);background:var(--paper);cursor:pointer;font-weight:700;font-size:16px}
+.btn.pri{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn:disabled{opacity:.35;cursor:default}
+.ctrl2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctrl2 .btn{min-height:40px;font-size:14px;font-weight:400;padding:0 12px}
+select{min-height:40px;border-radius:10px;border:1px solid var(--rule);background:var(--paper);padding:0 8px;font-size:14px}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots button{width:30px;height:30px;border-radius:99px;border:1px solid var(--rule);background:var(--paper);font-size:13px;cursor:pointer;padding:0}
+.dots button.on{background:var(--ink);color:var(--paper)}.dots button.done{background:var(--bg)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut)}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg i{width:18px;height:3px;border-radius:2px;display:inline-block}
+.inv summary{cursor:pointer;font-weight:700;list-style:none}
+.inv summary::before{content:"? ";color:var(--cmp)}
+.inv p{margin:8px 0 0}
+.inv .ans{border-top:1px dashed var(--rule);padding-top:8px;margin-top:10px}
+.k-mtz{color:var(--mtz)}.k-bis{color:var(--bis)}.k-alt{color:var(--alt)}.k-med{color:var(--med)}.k-cmp{color:var(--cmp)}.k-res{color:var(--res)}
+:focus-visible{outline:3px solid var(--cmp);outline-offset:2px}
+/* SVG */
+.gl{stroke:var(--grid);fill:none}
+.given{stroke:var(--ink);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.cmp{stroke:var(--cmp);stroke-width:1.9;fill:none;stroke-linecap:round}
+.mtz{stroke:var(--mtz);stroke-width:2}.mtzc{stroke:var(--mtz);stroke-width:1.8;stroke-dasharray:9 6}
+.bis{stroke:var(--bis);stroke-width:2.3}.bisc{stroke:var(--bis);stroke-width:1.8;stroke-dasharray:9 6}
+.alt{stroke:var(--alt);stroke-width:2.3}.altc{stroke:var(--alt);stroke-width:1.8;stroke-dasharray:9 6}
+.med{stroke:var(--med);stroke-width:3;stroke-linecap:round}.medl{stroke:var(--med);stroke-width:1.4}.medc{stroke:var(--med);stroke-width:2;stroke-dasharray:9 6}
+.res{stroke:var(--res);stroke-width:3.4;fill:color-mix(in srgb,var(--res) 9%,transparent);stroke-linecap:round;stroke-linejoin:round}
+.resc{stroke:var(--res);stroke-width:2.6;fill:color-mix(in srgb,var(--res) 7%,transparent)}
+.prol{stroke:var(--prol);stroke-width:1.6;stroke-dasharray:7 6}
+.aux{stroke:var(--prol);stroke-width:1.5;stroke-dasharray:3 4;fill:none}
+.eul{stroke:var(--eul);stroke-width:2.8}
+.rt{stroke:var(--ink);fill:none;stroke-width:1.5}.tk{stroke:var(--ink);stroke-width:2.2}
+.ghost line{stroke:var(--cmp);stroke-width:1.4;stroke-dasharray:4 4}.ghost circle{fill:var(--cmp)}
+.old .cmp{opacity:.45}.old .aux,.old .prol{opacity:.75}
+.p-vx{fill:var(--paper);stroke:var(--ink);stroke-width:2.4}.p-aux{fill:var(--cmp)}.p-res{fill:var(--res);stroke:var(--paper);stroke-width:1.5}.p-ctr,.p-pv{fill:var(--ink)}
+.lb{font:700 21px "Atkinson Hyperlegible",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round;text-anchor:middle;dominant-baseline:central}
+.lb.res{fill:var(--res)}.lb.aux{font-size:16px;fill:var(--cmp)}
+.ln{font-style:italic;font-size:22px}.ln.alt{fill:var(--alt)}.ln.med{fill:var(--med)}
+.cgrid{stroke:var(--grid);stroke-width:1.2;filter:brightness(.93)}.axis{stroke:var(--ink);stroke-width:1.8}
+.lb.axl{font-size:14px;font-weight:400;fill:var(--mut);stroke-width:3px}
+.lb.apo{fill:var(--eul);font-style:italic;font-size:24px}
+.angm{stroke:var(--eul);stroke-width:2.6;fill:none}.angg{stroke:var(--res);stroke-width:2.2;fill:none}.angd{stroke:var(--ink);stroke-width:2;fill:none}
+.lb.angm{fill:var(--eul);font-size:19px}.lb.angg{fill:var(--res);font-size:17px}.lb.angd{font-size:18px}
+.proj{stroke:var(--res);stroke-width:7;stroke-linecap:round;opacity:.9}.projo{stroke:var(--med);stroke-width:5;stroke-linecap:round;opacity:.55}
+.lb.projl{fill:var(--res);font-style:italic;font-size:28px}
+.hdl{fill:transparent;cursor:grab;stroke:var(--cmp);stroke-width:0;stroke-dasharray:3 4;touch-action:none}
+.hdl.on{fill:color-mix(in srgb,var(--cmp) 12%,transparent);stroke-width:2}
+@media (pointer:coarse){.hdl{stroke-width:1.6}.dots button{width:42px;height:42px;font-size:15px}.pbtn{min-height:46px;padding:9px 16px;font-size:15px}.ctrl2 .btn,select{min-height:46px}nav a{padding:11px 10px}}
+.hdl:hover{stroke-width:1.5}
+/* painéis */
+.panel{max-width:1100px}
+.panel table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--rule);border-radius:12px;overflow:hidden;font-size:15px}
+.panel th,.panel td{padding:10px 12px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+.panel th{background:var(--bg);font-size:14px}
+.panel h3{font-size:22px;margin:26px 0 10px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.err{background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:14px 16px}
+.err b{display:block;margin-bottom:4px;font-size:17px}
+.err p{margin:0}
+.panel ol li{margin-bottom:8px}
+.note{font-size:13px;color:var(--mut)}
+body.proj .top,body.proj nav,body.proj .mhead .enun{display:none}
+body.proj .wrap{grid-template-columns:minmax(0,1fr)}
+body.proj main{max-width:none;padding:12px}
+body.proj .stx{font-size:21px}body.proj .card h3{font-size:26px}
+body.proj .stage{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr)}
+#exitProj{display:none;position:fixed;right:12px;top:12px;z-index:5}
+body.proj #exitProj{display:block}
+@media(max-width:1000px){.stage,body.proj .stage{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}
+ nav{border-right:0;border-bottom:1px solid var(--rule);display:flex;overflow-x:auto;gap:4px;padding:8px;position:sticky;top:0;z-index:4}
+ nav h4{display:none}nav a{flex:none;white-space:nowrap}nav a span{display:none}nav a small{width:auto}}
+@media(max-width:600px){#projBtn,.top p{display:none}.top{padding:10px 14px}.panel table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:700;white-space:normal}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+ <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><path d="M8 38 L23 10 L38 38 Z" fill="none" stroke="#f4f2ed" stroke-width="2.4" stroke-linejoin="round"/><path d="M4 30 A22 22 0 0 1 42 30" fill="none" stroke="#ff6fae" stroke-width="2"/><circle cx="23" cy="10" r="3" fill="#f4f2ed"/></svg>
+ <div class="grow"><h1>Construções com régua e compasso</h1><p>Desenho Geométrico · 9º ano · correção comentada da prova do 3º trimestre</p><div class="who">Prof. Narciso Aprígio · Aluno: Ian</div></div>
+ <button class="tbtn" id="projBtn" title="Tecla P">Modo projeção</button>
+</header>
+<button class="tbtn" id="exitProj" style="background:#1d1f24">Sair da projeção</button>
+<div class="wrap">
+ <nav id="nav" aria-label="Questões"></nav>
+ <main>
+  <section id="mod">
+   <div class="mhead"><span class="chip" id="chip"></span><h2 id="title"></h2><p class="enun" id="enun"></p></div>
+   <div class="stage">
+    <div class="fig">
+     <svg id="svg" viewBox="0 0 800 560" role="img" aria-label="Construção geométrica passo a passo">
+      <defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path class="gl" d="M20 0H0V20"/></pattern></defs>
+      <rect width="800" height="560" fill="url(#grid)"/>
+      <g id="Lold" class="old"></g><g id="Lcur"></g><g id="Lpts"></g><g id="Lh"></g>
+     </svg>
+     <div class="figbar"><div id="presets" style="display:flex;gap:6px;flex-wrap:wrap"></div><div class="info" id="info"></div></div>
+    </div>
+    <div class="side">
+     <div class="card"><div class="stepno" id="stepno"></div><h3 id="sh"></h3><div class="stx" id="sx"></div></div>
+     <div class="ctrl"><button class="btn" id="prev">◀ Anterior</button><button class="btn pri" id="next">Próximo ▶</button></div>
+     <div class="dots" id="dots"></div>
+     <div class="ctrl2"><button class="btn" id="replay" title="Tecla R">↺ Repetir passo</button><button class="btn" id="all">Ver tudo</button>
+      <label class="note">Velocidade <select id="speed"><option value=".55">lenta</option><option value="1" selected>normal</option><option value="1.8">rápida</option></select></label></div>
+     <div class="card leg" id="leg">
+      <span><i style="background:var(--cmp)"></i>Compasso</span><span><i style="background:var(--mtz)"></i>Mediatriz</span><span><i style="background:var(--bis)"></i>Bissetriz</span><span><i style="background:var(--alt)"></i>Altura / perpendicular</span><span><i style="background:var(--med)"></i>Mediana</span><span><i style="background:var(--res)"></i>Resposta</span><span><i style="background:var(--prol)"></i>Prolongamento</span>
+     </div>
+     <details class="card inv" id="inv"><summary>Investigue com a turma</summary><p id="invq"></p><p class="ans" id="inva"></p></details>
+    </div>
+   </div>
+  </section>
+  <section id="panel" class="panel" hidden></section>
+ </main>
+</div>
+<script>
+{
+const W=800,H=560;
+const V=(x,y)=>({x,y});
+const add=(a,b)=>V(a.x+b.x,a.y+b.y),sub=(a,b)=>V(a.x-b.x,a.y-b.y),mul=(a,k)=>V(a.x*k,a.y*k);
+const len=a=>Math.hypot(a.x,a.y),dist=(a,b)=>len(sub(a,b));
+const nrm=a=>{const l=len(a)||1;return V(a.x/l,a.y/l)};
+const prp=a=>V(-a.y,a.x),mid=(a,b)=>V((a.x+b.x)/2,(a.y+b.y)/2),lerp=(a,b,t)=>add(a,mul(sub(b,a),t));
+const ang=(c,p)=>Math.atan2(p.y-c.y,p.x-c.x),dot=(a,b)=>a.x*b.x+a.y*b.y,crs=(a,b)=>a.x*b.y-a.y*b.x;
+const pol=(c,r,t)=>V(c.x+r*Math.cos(t),c.y+r*Math.sin(t));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rand=(a,b)=>a+Math.random()*(b-a);
+const f=n=>Math.round(n*10)/10,xy=p=>`${f(p.x)} ${f(p.y)}`;
+const inBox=(p,m=0)=>p.x>=m&&p.x<=W-m&&p.y>=m&&p.y<=H-m;
+function ll(p1,p2,p3,p4){const d1=sub(p2,p1),d2=sub(p4,p3),den=crs(d1,d2);if(Math.abs(den)<1e-9)return null;return add(p1,mul(d1,crs(sub(p3,p1),d2)/den))}
+function foot(p,a,b){const d=sub(b,a);return add(a,mul(d,dot(sub(p,a),d)/dot(d,d)))}
+function prm(p,a,b){const d=sub(b,a);return dot(sub(p,a),d)/dot(d,d)}
+function clip(p,q,ray){const d=sub(q,p);let t0=ray?0:-1e9,t1=1e9;const Pp=[-d.x,d.x,-d.y,d.y],Q=[p.x+4,W+4-p.x,p.y+4,H+4-p.y];
+ for(let i=0;i<4;i++){if(Math.abs(Pp[i])<1e-12){if(Q[i]<0)return null}else{const r=Q[i]/Pp[i];if(Pp[i]<0)t0=Math.max(t0,r);else t1=Math.min(t1,r)}}
+ return t0>t1?null:[add(p,mul(d,t0)),add(p,mul(d,t1))]}
+
+/* ---------- itens de desenho ---------- */
+const span=r=>Math.min(.55,34/Math.max(r,1));
+const It={
+ mark:(c,r,tg)=>{const a=ang(c,tg),s=span(r);return{t:'arc',c,r,a0:a-s,a1:a+s,role:'cmp'}},
+ arcBt:(c,r,p1,p2,ext=.14)=>{const a0=ang(c,p1);let d=ang(c,p2)-a0;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;const e=ext*Math.sign(d||1);return{t:'arc',c,r,a0:a0-e,a1:a0+d+e,role:'cmp'}},
+ circ:(c,r,role='given')=>({t:'circ',c,r,role}),
+ line:(p,q,role)=>({t:'line',p,q,role}),ray:(p,q,role)=>({t:'ray',p,q,role}),seg:(p,q,role)=>({t:'seg',p,q,role}),
+ pt:(p,label,role='aux',off)=>({t:'pt',p,label,role,off}),vx:(p,label)=>({t:'pt',p,label,role:'vx'}),
+ rt:(at,a,b)=>({t:'rt',at,u:nrm(sub(a,at)),v:nrm(sub(b,at))}),
+ tk:(p,q,n=1)=>({t:'tk',p,q,n}),poly:(pts,role='res')=>({t:'poly',pts,role}),txt:(p,text,role)=>({t:'txt',p,text,role})
+};
+function lname(p,q,text,role){const s=clip(p,q,false);if(!s)return It.txt(p,text,role);const e=dist(s[0],p)<dist(s[1],p)?s[0]:s[1];const d=nrm(sub(p,e));return It.txt(add(add(e,mul(d,30)),mul(prp(d),16)),text,role)}
+
+/* ---------- construções-base ---------- */
+function mtz(A,B){const s=dist(A,B),h=clamp(.32*s,55,140),r=Math.hypot(s/2,h),M=mid(A,B),n=nrm(prp(sub(B,A))),X=add(M,mul(n,h)),Y=sub(M,mul(n,h));
+ return{M,X,Y,r,aA:[It.mark(A,r,X),It.mark(A,r,Y)],aB:[It.mark(B,r,X),It.mark(B,r,Y)],ptsXY:[It.pt(X,''),It.pt(Y,'')],line:It.line(X,Y,'mtz'),
+  short:It.seg(add(X,mul(nrm(sub(X,Y)),20)),add(Y,mul(nrm(sub(Y,X)),20)),'mtz')}}
+function perpF(P,A,B,role='alt'){const F=foot(P,A,B),d=Math.max(dist(P,F),1),u=nrm(sub(B,A)),half=clamp(d*.85,45,170),r1=Math.hypot(d,half);
+ const D1=sub(F,mul(u,half)),D2=add(F,mul(u,half)),r2=half*1.25,off=Math.sqrt(r2*r2-half*half),n=nrm(sub(F,P));
+ let E=add(F,mul(n,off));if(!inBox(E,14))E=sub(F,mul(n,off));
+ const far=dist(F,A)>dist(F,B)?A:B,t=prm(F,A,B);
+ return{F,D1,D2,E,a1:[It.mark(P,r1,D1),It.mark(P,r1,D2)],p1:[It.pt(D1,'D₁'),It.pt(D2,'D₂')],a2:[It.mark(D1,r2,E),It.mark(D2,r2,E)],
+  line:It.line(P,E,role),rt:It.rt(F,P,far),out:t<-.002||t>1.002}}
+function bisF(Vx,P1,P2,opp){const r=clamp(.28*Math.min(dist(Vx,P1),dist(Vx,P2)),35,85),D=add(Vx,mul(nrm(sub(P1,Vx)),r)),E=add(Vx,mul(nrm(sub(P2,Vx)),r));
+ const de=dist(D,E),r2=Math.max(de*.8,30),h=Math.sqrt(Math.max(r2*r2-de*de/4,1)),m=mid(D,E),F=add(m,mul(nrm(sub(m,Vx)),h));
+ let end=F;if(opp){const X=ll(Vx,F,opp[0],opp[1]);if(X)end=add(X,mul(nrm(sub(X,Vx)),26))}
+ return{F,arc:It.arcBt(Vx,r,D,E,.2),pDE:[It.pt(D,''),It.pt(E,'')],a2:[It.mark(D,r2,F),It.mark(E,r2,F)],pF:It.pt(F,''),ray:opp?It.seg(Vx,end,'bis'):It.ray(Vx,F,'bis')}}
+const bisAll=b=>[b.arc,...b.pDE,...b.a2,b.pF,b.ray];
+
+/* ---------- triângulo ---------- */
+const TRI=P=>[It.seg(P.A,P.B,'given'),It.seg(P.B,P.C,'given'),It.seg(P.C,P.A,'given'),It.vx(P.A,'A'),It.vx(P.B,'B'),It.vx(P.C,'C')];
+function angAt(P,k){const o=['A','B','C'].filter(x=>x!==k),u=sub(P[o[0]],P[k]),v=sub(P[o[1]],P[k]);return Math.acos(clamp(dot(u,v)/len(u)/len(v),-1,1))*180/Math.PI}
+function kind(P){const a={A:angAt(P,'A'),B:angAt(P,'B'),C:angAt(P,'C')};let mx='A';for(const k in a)if(a[k]>a[mx])mx=k;return{a,mx,t:Math.abs(a[mx]-90)<1.5?'ret':a[mx]>90?'obt':'acu'}}
+const circum=P=>{const m1=mid(P.A,P.B),m2=mid(P.B,P.C);return ll(m1,add(m1,prp(sub(P.B,P.A))),m2,add(m2,prp(sub(P.C,P.B))))};
+const ortho=P=>ll(P.A,add(P.A,prp(sub(P.C,P.B))),P.B,add(P.B,prp(sub(P.C,P.A))));
+const bary=P=>V((P.A.x+P.B.x+P.C.x)/3,(P.A.y+P.B.y+P.C.y)/3);
+const incen=P=>{const a=dist(P.B,P.C),b=dist(P.A,P.C),c=dist(P.A,P.B),s=a+b+c;return V((a*P.A.x+b*P.B.x+c*P.C.x)/s,(a*P.A.y+b*P.B.y+c*P.C.y)/s)};
+const posTxt=(k,what)=>k.t==='obt'?`<b>fora</b> do triângulo, porque ele é obtusângulo em ${k.mx} (≈ ${Math.round(k.a[k.mx])}°)`:k.t==='ret'?`<b>${what}</b> (triângulo retângulo em ${k.mx})`:'<b>dentro</b> do triângulo, porque ele é acutângulo';
+
+/* ---------- polígonos ---------- */
+const O0=V(400,280),R=200,pp=d=>V(O0.x+R*Math.cos(d*Math.PI/180),O0.y-R*Math.sin(d*Math.PI/180));
+const out=(p,k=22)=>add(p,mul(nrm(sub(p,O0)),k));
+const CIRC=()=>[It.circ(O0,R),It.pt(O0,'O','ctr',V(16,18))];
+const PV=(p,l)=>It.pt(p,l,'pv');
+
+/* ---------- módulos ---------- */
+function medMod(o){return{...o,type:'tri',build(P){const[s1,s2]=o.side,v=o.v,m=mtz(P[s1],P[s2]),M=m.M;return[
+ {h:'Entender o pedido',x:o.intro,it:TRI(P)},
+ {h:`Ponta seca em ${s1}`,x:`Para achar o ponto médio de ${s1}${s2} <b>sem medir</b>, usamos a <b class="k-mtz">mediatriz</b>. Abra o compasso <b>mais que a metade</b> de ${s1}${s2} e, com a ponta seca em ${s1}, faça um arco de cada lado do segmento.`,it:m.aA},
+ {h:`Ponta seca em ${s2}`,x:`<b>Mesma abertura</b>, ponta seca em ${s2}. Os arcos se cruzam em dois pontos.`,it:[...m.aB,...m.ptsXY]},
+ {h:'Mediatriz → ponto médio M',x:`A reta pelos cruzamentos é a mediatriz de ${s1}${s2}: ela corta o lado no <b>ponto médio M</b> (${s1}M = M${s2}).<br><span class="warn">A mediatriz é só a ferramenta — ela <b>não</b> é a resposta.</span>`,it:[m.line,It.rt(M,m.X,P[s2]),It.tk(P[s1],M),It.tk(M,P[s2]),It.pt(M,'M','res')]},
+ {h:`Traçar a reta ${o.name}`,x:`Ligue <b>${v}</b> a <b>M</b>. O segmento ${v}M é a <b class="k-med">mediana</b>; a reta que o contém é a <b>reta ${o.name}</b> pedida.`,it:[It.line(P[v],M,'medl'),It.seg(P[v],M,'med'),lname(P[v],M,o.name,'med')]}]}}}
+
+const MODS=[
+{id:'mediatriz',g:'Ferramentas básicas',nav:'Mediatriz',n:'F1',chip:'Ferramenta 1',title:'Mediatriz de um segmento',enun:'A ferramenta mais usada da prova: dá o ponto médio (medianas, baricentro, apótemas) e o circuncentro.',type:'free',
+ pre:{A:V(200,330),B:V(600,250)},ok:P=>dist(P.A,P.B)>260&&dist(P.A,P.B)<520,
+ build(P){const m=mtz(P.A,P.B),n=nrm(sub(m.X,m.M));let S=add(m.M,mul(n,Math.min(230,dist(P.A,P.B)*.55)));if(!inBox(S,30))S=sub(m.M,mul(n,Math.min(230,dist(P.A,P.B)*.55)));return[
+ {h:'Segmento dado',x:'Queremos a <b class="k-mtz">mediatriz</b> de AB: a reta <b>perpendicular</b> a AB que passa pelo seu <b>ponto médio</b> — sem régua graduada, só com o compasso.',it:[It.seg(P.A,P.B,'given'),It.vx(P.A,'A'),It.vx(P.B,'B')]},
+ {h:'Ponta seca em A',x:'Abra o compasso <b>mais que a metade</b> de AB. Com a ponta seca em A, faça um arco acima e outro abaixo do segmento.',it:m.aA},
+ {h:'Ponta seca em B (mesma abertura)',x:'<b>Sem mexer na abertura</b>, ponta seca em B. Os arcos se cruzam em dois pontos.',it:[...m.aB,...m.ptsXY]},
+ {h:'Traçar a mediatriz',x:'A reta pelos dois cruzamentos é a mediatriz. Ela corta AB no <b>ponto médio M</b> e forma 90° com o segmento.',it:[m.line,It.rt(m.M,m.X,P.B),It.tk(P.A,m.M),It.tk(m.M,P.B),It.pt(m.M,'M','res')]},
+ {h:'Propriedade-chave',x:'<b>Qualquer ponto da mediatriz está à mesma distância de A e de B.</b> É essa propriedade que localiza o circuncentro (Questão 4).',it:[It.seg(S,P.A,'aux'),It.seg(S,P.B,'aux'),It.tk(S,P.A,2),It.tk(S,P.B,2),It.pt(S,'X','res')]}]},
+ inv:['Arraste A e B: os arcos precisam ter <b>sempre a mesma abertura</b> nos dois lados? Por quê?','Sim. Os cruzamentos só ficam à mesma distância de A e de B se as duas aberturas forem iguais — é isso que garante o ponto médio e o ângulo de 90°.']},
+{id:'perpendicular',g:'Ferramentas básicas',nav:'Perpendicular por um ponto',n:'F2',chip:'Ferramenta 2',title:'Perpendicular a uma reta passando por um ponto',enun:'Base das alturas (Questões 1 e 5) e do raio da circunferência inscrita (Questão 6).',type:'free',
+ pre:{A:V(100,410),B:V(700,370),P:V(360,140)},ok:P=>{const d=dist(P.P,foot(P.P,P.A,P.B)),t=prm(P.P,P.A,P.B);return dist(P.A,P.B)>420&&d>110&&d<250&&t>.25&&t<.75},
+ build(P){const p=perpF(P.P,P.A,P.B);return[
+ {h:'Reta r e ponto P',x:'Queremos a reta que passa por P e é <b>perpendicular</b> à reta r. É o mesmo movimento usado para traçar <b class="k-alt">alturas</b>.',it:[It.line(P.A,P.B,'given'),lname(P.A,P.B,'r','alt'),It.vx(P.P,'P')]},
+ {h:'Ponta seca em P',x:'Abertura <b>maior</b> que a distância de P até r: o arco corta a reta em D₁ e D₂.',it:[...p.a1,...p.p1]},
+ {h:'Ponta seca em D₁ e em D₂',x:'Mesma abertura (maior que a metade de D₁D₂), um arco de cada ponto. Eles se cruzam em E. <br><span class="note">No fundo, estamos construindo a mediatriz de D₁D₂!</span>',it:[...p.a2,It.pt(p.E,'E')]},
+ {h:'Traçar PE',x:'A reta PE é perpendicular a r. O ponto F é o <b>pé da perpendicular</b>, e PF é a <b>distância</b> de P até a reta.',it:[p.line,p.rt,It.pt(p.F,'F','res'),It.seg(P.P,p.F,'res')]}]},
+ inv:['Por que a distância de um ponto a uma reta é medida na perpendicular?','Porque PF é o <b>menor</b> segmento possível entre P e a reta: qualquer outro segmento inclinado é a hipotenusa de um triângulo retângulo com cateto PF.']},
+{id:'bissetriz',g:'Ferramentas básicas',nav:'Bissetriz',n:'F3',chip:'Ferramenta 3',title:'Bissetriz de um ângulo',enun:'Base do incentro (Questão 4) e do centro da circunferência inscrita (Questão 6).',type:'free',
+ pre:{V:V(160,430),P:V(690,450),Q:V(560,110)},ok:P=>{const a=Math.abs(ang(P.V,P.P)-ang(P.V,P.Q))*180/Math.PI;return a>40&&a<140&&dist(P.V,P.P)>320&&dist(P.V,P.Q)>320},
+ build(P){const b=bisF(P.V,P.P,P.Q),d=Math.min(dist(P.V,P.P),dist(P.V,P.Q))*.7,S=add(P.V,mul(nrm(sub(b.F,P.V)),d)),F1=foot(S,P.V,P.P),F2=foot(S,P.V,P.Q);return[
+ {h:'Ângulo dado',x:'A <b class="k-bis">bissetriz</b> divide o ângulo em <b>duas partes iguais</b>.',it:[It.ray(P.V,P.P,'given'),It.ray(P.V,P.Q,'given'),It.vx(P.V,'V')]},
+ {h:'Arco com centro no vértice',x:'Ponta seca em V, abertura qualquer: o arco corta os dois lados do ângulo.',it:[b.arc,...b.pDE]},
+ {h:'Dois arcos que se cruzam',x:'Ponta seca em cada corte, com a <b>mesma abertura</b>: os arcos se cruzam dentro do ângulo.',it:[...b.a2,b.pF]},
+ {h:'Traçar a bissetriz',x:'A semirreta que sai de V e passa pelo cruzamento é a bissetriz.',it:[b.ray]},
+ {h:'Propriedade-chave',x:'<b>Qualquer ponto da bissetriz está à mesma distância dos dois lados</b> (distância medida na perpendicular). É assim que achamos o incentro.',it:[It.seg(S,F1,'aux'),It.seg(S,F2,'aux'),It.rt(F1,S,P.V),It.rt(F2,S,P.V),It.tk(S,F1,2),It.tk(S,F2,2),It.pt(S,'X','res')]}]},
+ inv:['E se o ângulo for obtuso (maior que 90°)? A construção muda?','Não muda nada. A construção vale para qualquer ângulo — arraste P ou Q para testar.']},
+
+{id:'q1a',g:'Correção da prova',nav:'Altura relativa ao lado AC',n:'1a',chip:'Questão 1a · valor 0,6',title:'Reta s: suporte da altura relativa ao lado AC',enun:'Utilizando régua e compasso, obter a reta s, suporte da altura relativa ao lado AC.',type:'tri',
+ pre:{A:V(470,215),B:V(650,410),C:V(110,330)},
+ build(P){const p=perpF(P.B,P.C,P.A),k=kind(P);return[
+ {h:'Entender o pedido',x:'A <b class="k-alt">altura relativa ao lado AC</b> parte do <b>vértice oposto</b> (B) e chega <b>perpendicular</b> à reta AC. O enunciado pede a <b>reta suporte</b> s: a reta inteira que contém a altura.',it:TRI(P)},
+ p.out?{h:'Prolongar o lado AC',x:`O ângulo em ${k.mx} é obtuso (≈ ${Math.round(k.a[k.mx])}°), por isso o pé da altura cai <b>fora</b> do lado AC. Primeiro, prolongue AC com a régua (tracejado).`,it:[It.line(P.C,P.A,'prol')]}
+       :{h:'A reta AC',x:'Aqui o pé da altura cai dentro do lado AC. Mesmo assim, pense na <b>reta</b> AC (tracejado): em triângulos obtusângulos é preciso prolongá-la.',it:[It.line(P.C,P.A,'prol')]},
+ {h:'Ponta seca em B',x:'Abertura <b>maior</b> que a distância de B até a reta AC: o arco corta a reta em D₁ e D₂.',it:[...p.a1,...p.p1]},
+ {h:'Ponta seca em D₁ e em D₂',x:'<b>Mesma abertura</b> nos dois (maior que a metade de D₁D₂). Os arcos se cruzam no ponto E.',it:[...p.a2,It.pt(p.E,'E')]},
+ {h:'Traçar a reta s',x:'A reta BE é perpendicular a AC: é a <b class="k-alt">reta s</b>. O ponto F é o pé da altura, e a altura propriamente dita é o segmento BF.',it:[p.line,p.rt,It.seg(P.B,p.F,'res'),It.pt(p.F,'F','res'),lname(P.B,p.E,'s','alt')]}]},
+ inv:['Clique em “Acutângulo”. O pé da altura ainda cai fora do lado AC?','Não. O pé só cai fora quando um dos ângulos <b>da base</b> (A ou C) é obtuso.']},
+medMod({id:'q1b',g:'Correção da prova',nav:'Mediana relativa ao lado AB',n:'1b',chip:'Questão 1b · valor 0,6',title:'Reta u: suporte da mediana relativa ao lado AB',enun:'Utilizando régua e compasso, obter a reta u, suporte da mediana relativa ao lado AB.',
+ pre:{A:V(470,215),B:V(650,410),C:V(110,330)},side:['A','B'],v:'C',name:'u',
+ intro:'A <b class="k-med">mediana relativa ao lado AB</b> liga o <b>ponto médio de AB</b> ao vértice oposto, <b>C</b>. O ponto-chave é achar esse ponto médio com o compasso.',
+ inv:['Em que tipo de triângulo a mediana relativa a AB coincide com a mediatriz de AB?','Quando CA = CB (triângulo isósceles de base AB): aí C também fica na mediatriz.']}),
+medMod({id:'q1c',g:'Correção da prova',nav:'Mediana relativa ao vértice B',n:'1c',chip:'Questão 1c · valor 0,6',title:'Reta v: suporte da mediana relativa ao vértice B',enun:'Utilizando régua e compasso, obter a reta v, suporte da mediana relativa ao vértice B.',
+ pre:{A:V(470,215),B:V(650,410),C:V(110,330)},side:['A','C'],v:'B',name:'v',
+ intro:'“Relativa ao vértice B” quer dizer que a mediana <b>sai de B</b> e vai até o <b>ponto médio do lado oposto</b>, AC. Atenção à diferença em relação ao item b (“relativa ao lado AB”).',
+ inv:['Compare com o item b: qual é o lado usado em cada caso?','Item b: lado AB → vértice C. Item c: vértice B → lado AC. O vértice e o lado são sempre <b>opostos</b>.']}),
+{id:'q2a',g:'Correção da prova',nav:'Quadrado inscrito',n:'2a',chip:'Questão 2a · valor 1,0',title:'Quadrado inscrito',enun:'Utilizar régua e compasso para construir o quadrado inscrito na circunferência de centro O.',type:'poly',nsides:4,
+ build(){const A=pp(0),B=pp(90),C=pp(180),D=pp(270),r=R*1.25,h=Math.sqrt(r*r-R*R),X=V(O0.x,O0.y-h),Y=V(O0.x,O0.y+h);return[
+ {h:'Circunferência dada',x:'Ângulo central do quadrado: <b>360° ÷ 4 = 90°</b> (divisão, não subtração!). Precisamos de dois diâmetros <b>perpendiculares</b> — feitos com compasso, nunca “no olho”.',it:CIRC()},
+ {h:'Um diâmetro qualquer',x:'Com a régua, trace um diâmetro passando por O. Suas pontas são os vértices A e C.',it:[It.seg(out(C,10),out(A,10),'aux'),PV(A,'A'),PV(C,'C')]},
+ {h:'Arcos a partir de A e de C',x:'Ponta seca em A e depois em C, com a <b>mesma abertura</b> (maior que o raio). Os arcos se cruzam acima e abaixo de O.',it:[It.mark(A,r,X),It.mark(A,r,Y),It.mark(C,r,X),It.mark(C,r,Y),It.pt(X,''),It.pt(Y,'')]},
+ {h:'Diâmetro perpendicular',x:'A reta pelos cruzamentos é a <b class="k-mtz">mediatriz</b> de AC: passa por O e forma 90° com o primeiro diâmetro. Ela marca B e D.',it:[It.seg(out(B),out(D),'mtz'),It.rt(O0,A,B),PV(B,'B'),PV(D,'D')]},
+ {h:'Unir os vértices',x:'Una A, B, C e D em sequência: <b class="k-res">quadrado inscrito</b>. Os 90° foram garantidos pela construção, não pela medida.',it:[It.poly([A,B,C,D])]}]},
+ inv:['Por que não precisamos de transferidor para os 90°?','Porque a mediatriz é, por construção, perpendicular ao segmento AC.']},
+{id:'q2b',g:'Correção da prova',nav:'Hexágono regular',n:'2b',chip:'Questão 2b · valor 1,0',title:'Hexágono regular inscrito',enun:'Utilizar régua e compasso para construir o hexágono regular inscrito na circunferência de centro O.',type:'poly',nsides:6,
+ build(){const P=[0,60,120,180,240,300].map(pp),[A,B,C,D,E,F]=P;return[
+ {h:'A ideia',x:'Ângulo central: <b>360° ÷ 6 = 60°</b>. Truque: no hexágono regular, <b>o lado é igual ao raio</b>. Basta “transportar” o raio com o compasso.',it:CIRC()},
+ {h:'Um diâmetro',x:'Trace um diâmetro: suas pontas são A e D.',it:[It.seg(out(D,10),out(A,10),'aux'),PV(A,'A'),PV(D,'D')]},
+ {h:'Ponta seca em A, abertura = raio',x:'Abra o compasso <b>exatamente no raio</b> (de O até a circunferência). Com a ponta seca em A, o arco corta a circunferência em B e F.',it:[It.arcBt(A,R,B,F),PV(B,'B'),PV(F,'F')]},
+ {h:'Ponta seca em D, mesma abertura',x:'Repita com a ponta seca em D: o arco marca C e E.',it:[It.arcBt(D,R,C,E),PV(C,'C'),PV(E,'E')]},
+ {h:'Unir os vértices',x:'Una A-B-C-D-E-F: <b class="k-res">hexágono regular</b>.',it:[It.poly(P)]},
+ {h:'Por que funciona?',x:'Cada lado forma com o centro um <b>triângulo equilátero</b> (os três lados medem R). Então cada ângulo central mede 60° — sem transferidor.',it:P.map(p=>It.seg(O0,p,'aux'))}]},
+ inv:['Quantas vezes o raio “cabe” na circunferência, marcado como corda?','Exatamente 6 vezes — é por isso que o hexágono é o polígono mais fácil de construir.']},
+{id:'q2c',g:'Correção da prova',nav:'Triângulo equilátero',n:'2c',chip:'Questão 2c · valor 1,0',title:'Triângulo equilátero inscrito',enun:'Utilizar régua e compasso para construir o triângulo equilátero inscrito na circunferência de centro O.',type:'poly',nsides:3,
+ build(){const A=pp(90),D=pp(270),B=pp(210),C=pp(330);return[
+ {h:'A ideia',x:'Ângulo central: <b>360° ÷ 3 = 120°</b>. Usamos o hexágono: o triângulo equilátero liga os vértices <b>alternados</b>.',it:CIRC()},
+ {h:'Um diâmetro',x:'Trace um diâmetro. A ponta de cima será o vértice A; a de baixo, D, é só auxiliar.',it:[It.seg(out(A,10),out(D,10),'aux'),PV(A,'A'),It.pt(D,'D')]},
+ {h:'Ponta seca em D, abertura = raio',x:'Com a abertura igual ao raio e a ponta seca em D, o arco <b>passa pelo centro O</b> e corta a circunferência em B e C.',it:[It.arcBt(D,R,B,C),PV(B,'B'),PV(C,'C')]},
+ {h:'Unir A, B e C',x:'Una os três pontos: <b class="k-res">triângulo equilátero inscrito</b>.',it:[It.poly([A,B,C])]},
+ {h:'Por que funciona?',x:'B, D e C seriam vértices <b>consecutivos</b> do hexágono (60° + 60°). Pulando D, o ângulo central entre B e C vale 120°.',it:[It.seg(O0,A,'aux'),It.seg(O0,B,'aux'),It.seg(O0,C,'aux')]}]},
+ inv:['Qual a relação entre o lado do triângulo e o raio?','l = R·√3 (≈ 1,73 R). Dá para conferir: BC é o dobro da altura de um triângulo equilátero de lado R.']},
+{id:'q2d',g:'Correção da prova',nav:'Octógono regular',n:'2d',chip:'Questão 2d · valor 1,0',title:'Octógono regular inscrito',enun:'Utilizar régua e compasso para construir o octógono regular inscrito na circunferência de centro O.',type:'poly',nsides:8,
+ build(){const P=[0,45,90,135,180,225,270,315].map(pp),[A,B,C,D,E,F,G,Hh]=P,r=R*1.25,h=Math.sqrt(r*r-R*R),X1=V(O0.x,O0.y-h),Y1=V(O0.x,O0.y+h),X=add(A,sub(C,O0)),Y=add(C,sub(E,O0));return[
+ {h:'A ideia',x:'<b>360° ÷ 8 = 45°</b>. Estratégia: primeiro os diâmetros perpendiculares (90°, como no quadrado); depois as <b class="k-bis">bissetrizes</b> desses ângulos (90° ÷ 2 = 45°).',it:CIRC()},
+ {h:'Diâmetro AE',x:'Trace um diâmetro: pontas A e E.',it:[It.seg(out(E,10),out(A,10),'aux'),PV(A,'A'),PV(E,'E')]},
+ {h:'Diâmetro perpendicular',x:'Arcos com ponta seca em A e em E (mesma abertura, maior que o raio); a reta pelos cruzamentos é a mediatriz de AE e marca C e G.',it:[It.mark(A,r,X1),It.mark(A,r,Y1),It.mark(E,r,X1),It.mark(E,r,Y1),It.seg(out(C),out(G),'mtz'),It.rt(O0,A,C),PV(C,'C'),PV(G,'G')]},
+ {h:'Bissetriz do ângulo AÔC',x:'Ponta seca em A e em C, abertura = raio: os arcos se cruzam fora da circunferência. A reta que liga O a esse cruzamento marca B e, do outro lado, F.',it:[It.mark(A,R,X),It.mark(C,R,X),It.pt(X,''),It.seg(X,out(F),'bis'),PV(B,'B'),PV(F,'F')]},
+ {h:'Bissetriz do ângulo CÔE',x:'Mesma ideia com C e E: a reta marca D e H.',it:[It.mark(C,R,Y),It.mark(E,R,Y),It.pt(Y,''),It.seg(Y,out(Hh),'bis'),PV(D,'D'),PV(Hh,'H')]},
+ {h:'Unir os oito vértices',x:'Una A-B-C-D-E-F-G-H: <b class="k-res">octógono regular</b>.',it:[It.poly(P)]}]},
+ inv:['Que construção transforma um polígono regular de n lados em um de 2n lados?','A bissetriz dos ângulos centrais (ou a mediatriz dos lados): ela divide cada arco ao meio. Quadrado → octógono; hexágono → dodecágono.']},
+{id:'q3',g:'Correção da prova',nav:'Apótemas do heptágono',n:'3',chip:'Questão 3 · valor 0,8',title:'Os apótemas do heptágono regular',enun:'A figura apresenta um polígono regular de 7 lados. Utilizando régua e compasso, apresentar os apótemas desse polígono.',type:'poly',nsides:7,
+ build(){const nm=['E','D','C','B','A','G','F'],P=nm.map((_,i)=>pp(90-i*360/7)),Q={};nm.forEach((n,i)=>Q[n]=P[i]);
+  const ord=['A','B','C','D','E','F','G'],sides=ord.map((n,i)=>[n,ord[(i+1)%7]]);
+  const mk=([a,b])=>{const m=mtz(Q[a],Q[b]),Xo=dist(m.X,O0)>dist(m.Y,O0)?m.X:m.Y;return{m,arcs:[...m.aA,...m.aB],ln:It.seg(Xo,add(O0,mul(nrm(sub(O0,Xo)),14)),'mtz'),ap:[It.seg(O0,m.M,'res'),It.rt(m.M,O0,Q[b]),It.pt(m.M,'','res')]}};
+  const S=sides.map(mk);
+  return[
+ {h:'Polígono dado',x:'<b>Apótema</b> é o segmento que liga o centro ao <b>ponto médio de um lado</b>, perpendicular a ele. São 7 lados → <b>7 apótemas</b>.',it:[It.circ(O0,R,'aux'),It.poly(P,'given'),...nm.map(n=>PV(Q[n],n)),It.pt(O0,'O','ctr',V(16,18))]},
+ {h:'Mediatriz do lado AB',x:'Ponta seca em A e em B, mesma abertura (maior que a metade de AB). A reta pelos cruzamentos é a <b class="k-mtz">mediatriz</b> — e, num polígono regular, ela <b>passa pelo centro O</b>.',it:[...S[0].arcs,S[0].ln]},
+ {h:'Mediatriz do lado BC',x:'Repita no lado BC. As duas mediatrizes se cruzam no centro. <span class="note">(Se o centro não fosse dado, era assim que o encontraríamos.)</span>',it:[...S[1].arcs,S[1].ln]},
+ {h:'Os dois primeiros apótemas',x:'Do centro O até o ponto médio de cada lado: <b class="k-res">apótemas</b>, com ângulo reto no lado.',it:[...S[0].ap,...S[1].ap]},
+ {h:'Os outros cinco lados',x:'A mesma construção em CD, DE, EF, FG e GA completa os <b>7 apótemas</b>. Todos têm a mesma medida.',it:S.slice(2).flatMap(s=>[...s.arcs,s.ln,...s.ap])},
+ {h:'Atenção ao ângulo',x:'360° ÷ 7 ≈ 51,43° (não é exato!). Medir esse ângulo não vale: o transferidor é proibido e o heptágono regular <b>não pode ser construído</b> só com régua e compasso (teorema de Gauss–Wantzel). Por isso a prova trouxe o polígono pronto: a tarefa era só a mediatriz de cada lado.',it:[]}]},
+ inv:['Por que a mediatriz de qualquer lado passa pelo centro?','Porque o centro O está à mesma distância das duas pontas de cada lado (ambas estão na circunferência) — e os pontos equidistantes de A e B formam justamente a mediatriz.']},
+{id:'q4p',g:'Correção da prova',nav:'P: equidistante dos vértices',n:'4·P',chip:'Questão 4 · valor 1,2',title:'P, equidistante dos vértices (circuncentro)',enun:'Utilizar régua e compasso para obter os pontos P, equidistante dos vértices, e Q, equidistante dos lados do triângulo ABC.',type:'tri',
+ pre:{A:V(110,330),B:V(690,360),C:V(370,170)},
+ build(P){const m1=mtz(P.A,P.B),m2=mtz(P.B,P.C),m3=mtz(P.A,P.C),O=circum(P),k=kind(P);return[
+ {h:'Entender o pedido',x:'P é <b>equidistante dos vértices</b>: PA = PB = PC. Todo ponto da <b class="k-mtz">mediatriz</b> de um segmento está à mesma distância das duas pontas. Logo, P está nas mediatrizes dos lados: é o <b>circuncentro</b>.',it:TRI(P)},
+ {h:'Mediatriz de AB',x:'Ponta seca em A e em B, mesma abertura (maior que a metade de AB). A reta pelos cruzamentos reúne os pontos equidistantes de A e B.',it:[...m1.aA,...m1.aB,...m1.ptsXY,m1.line]},
+ {h:'Mediatriz de BC',x:'Mesmo procedimento no lado BC: agora temos os pontos equidistantes de B e C.',it:[...m2.aA,...m2.aB,...m2.ptsXY,m2.line]},
+ {h:'Encontro: ponto P',x:`O cruzamento está à mesma distância de A, B e C: é o ponto <b>P</b>. Aqui ele fica ${posTxt(k,'no ponto médio da hipotenusa')}.`,it:[It.pt(O,'P','res')]},
+ {h:'Conferência',x:'A mediatriz de AC também passa por P (as três são <b>concorrentes</b>). Com centro P e raio PA, a circunferência passa pelos três vértices: é a <b>circunferência circunscrita</b>.',it:[{...m3.line,role:'mtzc'},It.seg(O,P.A,'aux'),It.seg(O,P.B,'aux'),It.seg(O,P.C,'aux'),It.circ(O,dist(O,P.A),'resc')]}]},
+ inv:['Clique em “Retângulo”. Onde fica P?','Exatamente no <b>ponto médio da hipotenusa</b>. Por isso todo triângulo retângulo cabe numa semicircunferência.']},
+{id:'q4q',g:'Correção da prova',nav:'Q: equidistante dos lados',n:'4·Q',chip:'Questão 4 · valor 1,2',title:'Q, equidistante dos lados (incentro)',enun:'Utilizar régua e compasso para obter os pontos P, equidistante dos vértices, e Q, equidistante dos lados do triângulo ABC.',type:'tri',
+ pre:{A:V(110,330),B:V(690,360),C:V(370,170)},
+ build(P){const b1=bisF(P.A,P.B,P.C,[P.B,P.C]),b2=bisF(P.B,P.A,P.C,[P.A,P.C]),b3=bisF(P.C,P.A,P.B,[P.A,P.B]),Q=incen(P),sd=[['A','B'],['B','C'],['C','A']],ft=sd.map(([a,b])=>foot(Q,P[a],P[b]));return[
+ {h:'Entender o pedido',x:'Q é <b>equidistante dos lados</b>. Todo ponto da <b class="k-bis">bissetriz</b> de um ângulo está à mesma distância dos dois lados desse ângulo. Logo, Q está nas bissetrizes: é o <b>incentro</b>.',it:TRI(P)},
+ {h:'Bissetriz do ângulo A',x:'Ponta seca em A, abertura qualquer: o arco corta AB e AC. Dos dois cortes, com a mesma abertura, dois arcos que se cruzam. Ligue A ao cruzamento.',it:bisAll(b1)},
+ {h:'Bissetriz do ângulo B',x:'Repita a construção no vértice B.',it:bisAll(b2)},
+ {h:'Encontro: ponto Q',x:'O cruzamento das bissetrizes é o ponto <b>Q</b>. O incentro fica <b>sempre dentro</b> do triângulo, seja ele acutângulo, retângulo ou obtusângulo.',it:[It.pt(Q,'Q','res')]},
+ {h:'Conferência',x:'A bissetriz de C também passa por Q. As distâncias de Q aos três lados (sempre na <b>perpendicular</b>) são iguais: é o raio da circunferência inscrita (Questão 6).',it:[{...b3.ray,role:'bisc'},...ft.map(F=>It.seg(Q,F,'aux')),...ft.map((F,i)=>It.rt(F,Q,P[sd[i][0]]))]}]},
+ inv:['Teste os quatro tipos de triângulo. Q alguma vez sai do triângulo?','Nunca. As bissetrizes internas sempre se cruzam no interior.']},
+{id:'q5g',g:'Correção da prova',nav:'G: baricentro',n:'5·G',chip:'Questão 5 · valor 1,2',title:'G, baricentro',enun:'Utilizar régua e compasso para obter os pontos G, baricentro, e H, ortocentro, do triângulo ABC.',type:'tri',
+ pre:{A:V(130,470),B:V(660,470),C:V(430,280)},
+ build(P){const ma=mtz(P.B,P.C),mb=mtz(P.A,P.C),mc=mtz(P.A,P.B),G=bary(P);return[
+ {h:'Entender o pedido',x:'O <b>baricentro G</b> é o encontro das <b class="k-med">medianas</b>. Cada mediana liga um vértice ao <b>ponto médio</b> do lado oposto — e o ponto médio se acha com a <b class="k-mtz">mediatriz</b>. Bastam <b>duas</b> medianas.',it:TRI(P)},
+ {h:'Ponto médio de BC',x:'Arcos com ponta seca em B e em C (mesma abertura). A reta pelos cruzamentos corta BC no ponto médio M₁.',it:[...ma.aA,...ma.aB,...ma.ptsXY,ma.short,It.tk(P.B,ma.M),It.tk(ma.M,P.C),It.pt(ma.M,'M₁','res')]},
+ {h:'1ª mediana: de A até M₁',x:'Ligue o vértice A ao ponto médio M₁.',it:[It.seg(P.A,ma.M,'med')]},
+ {h:'Ponto médio de AC e 2ª mediana',x:'Mesma construção no lado AC (ponto médio M₂). Depois ligue B a M₂.',it:[...mb.aA,...mb.aB,...mb.ptsXY,mb.short,It.tk(P.A,mb.M,2),It.tk(mb.M,P.C,2),It.pt(mb.M,'M₂','res'),It.seg(P.B,mb.M,'med')]},
+ {h:'Encontro: ponto G',x:'O cruzamento é o <b>baricentro G</b>, sempre dentro do triângulo. Ele divide cada mediana na razão <b>2 : 1</b> a partir do vértice (AG = 2·GM₁).',it:[It.pt(G,'G','res')]},
+ {h:'Conferência',x:'A terceira mediana (de C até o ponto médio de AB) também passa por G.',it:[...mc.aA,...mc.aB,mc.short,It.pt(mc.M,'M₃','res'),It.seg(P.C,mc.M,'medc')]}]},
+ inv:['Por que o baricentro é chamado de “centro de gravidade”?','Um triângulo de papelão recortado se equilibra na ponta de um lápis exatamente em G. (<i>Barýs</i>, em grego, quer dizer “pesado”.)']},
+{id:'q5h',g:'Correção da prova',nav:'H: ortocentro',n:'5·H',chip:'Questão 5 · valor 1,2',title:'H, ortocentro',enun:'Utilizar régua e compasso para obter os pontos G, baricentro, e H, ortocentro, do triângulo ABC.',type:'tri',
+ pre:{A:V(130,470),B:V(660,470),C:V(430,280)},
+ build(P){const k=kind(P),h1=perpF(P.C,P.A,P.B),h2=perpF(P.A,P.B,P.C),h3=perpF(P.B,P.C,P.A),Ho=ortho(P);
+  const alt=(h,a,b)=>[...(h.out?[It.line(a,b,'prol')]:[]),...h.a1,...h.a2,It.pt(h.E,''),h.line,h.rt];
+  const hl=k.t==='ret'?It.pt(Ho,'H','res',mul(nrm(sub(bary(P),Ho)),26)):It.pt(Ho,'H','res');
+  return[
+ {h:'Entender o pedido',x:`O <b>ortocentro H</b> é o encontro das <b class="k-alt">alturas</b> — mais precisamente, das <b>retas suporte</b> das alturas. Cada altura sai de um vértice e chega perpendicular ao lado oposto (ou ao seu prolongamento).${k.t==='obt'?` Este triângulo é <b>obtusângulo em ${k.mx}</b>: vamos precisar prolongar lados.`:''}`,it:TRI(P)},
+ {h:'Altura relativa ao lado AB',x:`Ponta seca em C, arco cortando a reta AB em dois pontos; desses pontos, dois arcos de mesma abertura que se cruzam. A reta por C e pelo cruzamento é perpendicular a AB.${h1.out?' O pé cai no <b>prolongamento</b> de AB.':''}`,it:alt(h1,P.A,P.B)},
+ {h:'Altura relativa ao lado BC',x:`Mesmo procedimento a partir de A, em direção à reta BC.${h2.out?' O pé cai <b>fora</b> do lado: prolongue BC primeiro (tracejado).':''}`,it:alt(h2,P.B,P.C)},
+ {h:'Encontro: ponto H',x:`As retas das alturas se cruzam em <b>H</b>, que fica ${posTxt(k,'no vértice do ângulo reto')}.${k.t==='obt'?' Repare que foi preciso prolongar as alturas até se encontrarem.':''}`,it:[hl]},
+ {h:'Conferência',x:'A altura relativa ao lado AC (a partir de B) também passa por H.',it:[...(h3.out?[It.line(P.C,P.A,'prol')]:[]),{...h3.line,role:'altc'},h3.rt]}]},
+ inv:['Clique em “Retângulo”. Onde fica H? Por quê?','No vértice do ângulo reto: os dois catetos já são alturas um do outro.']},
+{id:'q6',g:'Correção da prova',nav:'Circunferência inscrita',n:'6',chip:'Questão 6 · valor 1,0',title:'Circunferência inscrita: centro e raio',enun:'Utilizar régua e compasso para obter a circunferência inscrita no triângulo ABC, apresentando construções que determinem o centro e o raio.',type:'tri',
+ pre:{A:V(150,200),B:V(535,487),C:V(521,144)},
+ build(P){const b1=bisF(P.A,P.B,P.C,[P.B,P.C]),b2=bisF(P.B,P.A,P.C,[P.A,P.C]),I=incen(P);
+  const sd=[['A','B'],['B','C'],['C','A']].sort((x,y)=>dist(P[y[0]],P[y[1]])-dist(P[x[0]],P[x[1]]))[0],[s1,s2]=sd,p=perpF(I,P[s1],P[s2]),r=dist(I,p.F);return[
+ {h:'Entender o pedido',x:'A circunferência inscrita toca os três lados. A questão pede <b>dois</b> elementos construídos: o <b>centro</b> (incentro, encontro das <b class="k-bis">bissetrizes</b>) e o <b>raio</b> (distância do centro a um lado, medida na <b>perpendicular</b>).',it:TRI(P)},
+ {h:'Bissetriz do ângulo A',x:'Arco com centro em A cortando os dois lados; dos cortes, dois arcos de mesma abertura; ligue A ao cruzamento.',it:bisAll(b1)},
+ {h:'Bissetriz do ângulo B → centro I',x:'Repita em B. O cruzamento das bissetrizes é o <b>incentro I</b>, centro da circunferência.',it:[...bisAll(b2),It.pt(I,'I','res')]},
+ {h:`Raio: perpendicular de I até ${s1}${s2}`,x:`Ponta seca em I, arco cortando ${s1}${s2} em dois pontos; deles, dois arcos de mesma abertura que se cruzam. A reta por I e pelo cruzamento toca ${s1}${s2} em <b>T</b>. <b>IT é o raio.</b>`,it:[...p.a1,...p.a2,It.pt(p.E,''),It.seg(I,p.E,'altc'),p.rt,It.seg(I,p.F,'res'),It.pt(p.F,'T','res')]},
+ {h:'Traçar a circunferência',x:'Ponta seca em I, abertura IT: a circunferência <b>toca</b> (tangencia) os três lados.<br><span class="warn">Erro comum: usar como raio um segmento “inclinado” até o lado, ou a distância até um vértice.</span>',it:[It.circ(I,r,'resc')]}]},
+ inv:['Por que o raio não pode ser a distância de I até um vértice?','Porque a circunferência ficaria grande demais e cortaria os lados. A inscrita encosta nos lados num único ponto — e esse ponto é o pé da perpendicular.']},
+
+{id:'euler',g:'Para ir além',nav:'Reta de Euler',n:'+1',chip:'Desafio',title:'Circuncentro, baricentro e ortocentro alinhados',enun:'Um resultado surpreendente para fechar a aula: três pontos notáveis sempre na mesma reta.',type:'tri',
+ pre:{A:V(140,450),B:V(660,470),C:V(330,140)},
+ build(P){const O=circum(P),G=bary(P),Hh=ortho(P),mAB=mtz(P.A,P.B),mBC=mtz(P.B,P.C),h1=perpF(P.C,P.A,P.B),h2=perpF(P.A,P.B,P.C),same=dist(O,Hh)<4,N=mid(Hh,G);return[
+ {h:'Três pontos notáveis juntos',x:'Vamos reunir no mesmo triângulo o <b>circuncentro</b> (aqui chamado de O), o <b>baricentro G</b> e o <b>ortocentro H</b>. As construções são as das Questões 4 e 5 — aqui sem repetir os arcos.',it:TRI(P)},
+ {h:'Circuncentro O',x:'Mediatrizes de dois lados.',it:[{...mAB.line,role:'mtzc'},{...mBC.line,role:'mtzc'},It.pt(O,'O','res')]},
+ {h:'Baricentro G',x:'Duas medianas.',it:[It.seg(P.A,mid(P.B,P.C),'medc'),It.seg(P.B,mid(P.A,P.C),'medc'),It.pt(G,'G','res')]},
+ {h:'Ortocentro H',x:'Retas suporte de duas alturas.',it:[...(h1.out?[It.line(P.A,P.B,'prol')]:[]),...(h2.out?[It.line(P.B,P.C,'prol')]:[]),{...h1.line,role:'altc'},{...h2.line,role:'altc'},It.pt(Hh,'H','res')]},
+ {h:'Reta de Euler',x:same?'Aqui O, G e H <b>coincidem</b> — isso só acontece no triângulo <b>equilátero</b>.':'O, G e H estão <b>sempre alinhados</b> (reta de Euler, 1765), e G fica entre eles com <b>HG = 2·GO</b>. Arraste os vértices: o alinhamento nunca se desfaz.',it:same?[]:[It.line(O,Hh,'eul'),It.tk(Hh,N),It.tk(N,G),It.tk(G,O)]}]},
+ inv:['Em que triângulo O, G e H são o mesmo ponto?','No equilátero: nele, mediatriz, mediana, altura e bissetriz de cada lado coincidem.']},
+{id:'dodecagono',g:'Para ir além',nav:'Dodecágono regular',n:'+2',chip:'Desafio',title:'Dodecágono regular inscrito',enun:'Juntando o hexágono com o diâmetro perpendicular: 12 lados só com régua e compasso.',type:'poly',nsides:12,
+ build(){const P=[...Array(12)].map((_,i)=>pp(i*30)),L='ABCDEFGHIJKL',r=R*1.25,h=Math.sqrt(r*r-R*R),X=V(O0.x,O0.y-h),Y=V(O0.x,O0.y+h);return[
+ {h:'A ideia',x:'<b>360° ÷ 12 = 30°</b>. Hexágono (60°) + diâmetro perpendicular, que divide os arcos ao meio.',it:CIRC()},
+ {h:'Diâmetro AG',x:'Trace um diâmetro: pontas A e G.',it:[It.seg(out(P[6],10),out(P[0],10),'aux'),PV(P[0],'A'),PV(P[6],'G')]},
+ {h:'Raio a partir de A e de G',x:'Abertura = raio. Ponta seca em A marca C e K; ponta seca em G marca E e I (os pontos do hexágono).',it:[It.arcBt(P[0],R,P[2],P[10]),It.arcBt(P[6],R,P[4],P[8]),...[2,10,4,8].map(i=>PV(P[i],L[i]))]},
+ {h:'Diâmetro perpendicular DJ',x:'Mediatriz de AG (arcos de mesma abertura a partir de A e de G): marca D e J.',it:[It.mark(P[0],r,X),It.mark(P[0],r,Y),It.mark(P[6],r,X),It.mark(P[6],r,Y),It.seg(out(P[3]),out(P[9]),'mtz'),PV(P[3],'D'),PV(P[9],'J')]},
+ {h:'Raio a partir de D e de J',x:'Mesma abertura (raio): ponta seca em D marca B e F; em J marca H e L.',it:[It.arcBt(P[3],R,P[1],P[5]),It.arcBt(P[9],R,P[7],P[11]),...[1,5,7,11].map(i=>PV(P[i],L[i]))]},
+ {h:'Unir os doze vértices',x:'<b class="k-res">Dodecágono regular</b> — sem nenhum ângulo medido.',it:[It.poly(P)]}]},
+ inv:['Como você construiria um polígono de 24 lados?','Bissetriz dos ângulos centrais de 30° do dodecágono (ou mediatriz de cada lado): 30° ÷ 2 = 15°.']},
+
+{id:'resumo',g:'Apoio',nav:'Resumo para o caderno',n:'≡',type:'panel'},
+{id:'erros',g:'Apoio',nav:'Erros mais comuns',n:'!',type:'panel'},
+{id:'roteiro',g:'Apoio',nav:'Roteiro da aula',n:'⏱',type:'panel'}
+];
+
+const PANELS={
+resumo:`<span class="chip">Apoio</span><h2>Resumo para o caderno</h2><p class="enun">Pontos notáveis, ferramentas e polígonos em uma página — pronto para copiar no quadro ou levar para slides.</p>
+<table class="stack"><thead><tr><th>Ponto notável</th><th>Como construir</th><th>O que garante</th><th>Onde fica</th><th>Pista do nome</th></tr></thead><tbody>
+<tr><td><b>Circuncentro</b></td><td class="k-mtz">Mediatrizes dos lados</td><td>Mesma distância dos 3 vértices → centro da circunferência <b>circunscrita</b></td><td>Dentro (acutângulo) · ponto médio da hipotenusa (retângulo) · fora (obtusângulo)</td><td><i>circum</i> = em volta</td></tr>
+<tr><td><b>Incentro</b></td><td class="k-bis">Bissetrizes internas</td><td>Mesma distância dos 3 lados → centro da circunferência <b>inscrita</b></td><td>Sempre dentro</td><td><i>in</i> = dentro</td></tr>
+<tr><td><b>Baricentro</b></td><td class="k-med">Medianas</td><td>Divide cada mediana em 2 : 1 (a partir do vértice); centro de gravidade</td><td>Sempre dentro</td><td><i>barýs</i> = pesado</td></tr>
+<tr><td><b>Ortocentro</b></td><td class="k-alt">Alturas (retas suporte)</td><td>Encontro das perpendiculares que saem dos vértices</td><td>Dentro (acutângulo) · vértice do ângulo reto (retângulo) · fora (obtusângulo)</td><td><i>orthós</i> = reto (90°)</td></tr></tbody></table>
+<h3>As três ferramentas que resolvem a prova</h3>
+<table class="stack"><thead><tr><th>Ferramenta</th><th>Movimentos do compasso</th><th>Usada em</th></tr></thead><tbody>
+<tr><td class="k-mtz"><b>Mediatriz</b></td><td>Mesma abertura (> metade) a partir das duas pontas; ligar os cruzamentos</td><td>Ponto médio, medianas, baricentro, circuncentro, apótemas, diâmetro perpendicular</td></tr>
+<tr><td class="k-alt"><b>Perpendicular por um ponto</b></td><td>Arco a partir do ponto corta a reta em 2 pontos; mediatriz desses 2 pontos</td><td>Alturas, ortocentro, raio da inscrita</td></tr>
+<tr><td class="k-bis"><b>Bissetriz</b></td><td>Arco no vértice; dos 2 cortes, arcos de mesma abertura; ligar ao vértice</td><td>Incentro, circunferência inscrita, octógono</td></tr></tbody></table>
+<h3>Polígonos regulares inscritos</h3>
+<table class="stack"><thead><tr><th>Lados</th><th>Ângulo central (360° ÷ n)</th><th>Estratégia com compasso</th></tr></thead><tbody>
+<tr><td>3</td><td>120°</td><td>Arco de raio R no extremo de um diâmetro; vértices alternados do hexágono</td></tr>
+<tr><td>4</td><td>90°</td><td>Dois diâmetros perpendiculares (mediatriz)</td></tr>
+<tr><td>6</td><td>60°</td><td>Lado = raio: transportar o raio 6 vezes</td></tr>
+<tr><td>8</td><td>45°</td><td>Quadrado + bissetrizes dos ângulos centrais</td></tr>
+<tr><td>12</td><td>30°</td><td>Hexágono + diâmetro perpendicular</td></tr>
+<tr><td>7</td><td>≈ 51,43°</td><td>Não construível com régua e compasso: trabalhar sobre a figura dada</td></tr></tbody></table>`,
+erros:`<span class="chip">Apoio</span><h2>Erros mais comuns nesta prova</h2><p class="enun">Para discutir com a turma antes da correção: quase toda perda de pontos veio de “sem construções”.</p>
+<div class="grid2">
+<div class="err"><b>1. “Sem construções”</b><p>Traçar a reta no lugar certo sem deixar os arcos do compasso vale zero. Na prova de Desenho Geométrico, <b>a construção é a resposta</b>: as marcas não se apagam.</p></div>
+<div class="err"><b>2. Mediatriz × mediana</b><p>A <span class="k-mtz">mediatriz</span> é perpendicular ao lado no ponto médio; a <span class="k-med">mediana</span> liga o ponto médio ao vértice oposto. A mediatriz é só a ferramenta para achar o ponto médio.</p></div>
+<div class="err"><b>3. “Relativa ao lado” × “relativa ao vértice”</b><p>Lado e vértice são sempre <b>opostos</b>: relativa ao lado AB → sai de C; relativa ao vértice B → vai ao ponto médio de AC.</p></div>
+<div class="err"><b>4. Não prolongar os lados</b><p>Em triângulo obtusângulo, o pé de algumas alturas cai fora do lado, e o ortocentro fica fora do triângulo. É preciso prolongar lados e alturas.</p></div>
+<div class="err"><b>5. Ângulo central: 360 ÷ n</b><p>É divisão, não subtração (360 − 4 não faz sentido). E o ângulo não se mede: transferidor é proibido. 360 ÷ 7 ≈ 51,43° nem é exato.</p></div>
+<div class="err"><b>6. Diâmetros “no olho”</b><p>Hexágono e octógono com diâmetros desenhados a sentimento não garantem ângulos iguais. Cada vértice precisa vir de um arco.</p></div>
+<div class="err"><b>7. Raio da inscrita sem perpendicular</b><p>O raio é a distância do incentro ao lado, medida na <b>perpendicular</b>. Um segmento inclinado ou até o vértice não serve.</p></div>
+<div class="err"><b>8. Não nomear o que foi pedido</b><p>Identifique cada resposta com o nome do enunciado (s, u, v, P, Q, G, H, centro, raio). A instrução adicional da prova zera respostas sem justificativa no espaço adequado.</p></div>
+</div>`,
+roteiro:`<span class="chip">Apoio</span><h2>Roteiro sugerido para a aula (50 min)</h2>
+<ol>
+<li><b>Abertura (5 min)</b> — Regra de ouro no quadro: “a construção é a resposta”. Mostrar a aba <i>Erros mais comuns</i>, item 1.</li>
+<li><b>Ferramentas (10 min)</b> — Mediatriz, perpendicular e bissetriz. Os alunos fazem no caderno, um passo por vez, junto com a animação (pausar em cada passo).</li>
+<li><b>Correção guiada (25 min)</b> — Em cada questão, <b>antes</b> de clicar em “Próximo”, perguntar: “qual das três ferramentas resolve isto?”. Primeiro a previsão, depois a confirmação na tela.</li>
+<li><b>Prática (10 min)</b> — Botões <i>Acutângulo / Retângulo / Obtusângulo</i> geram triângulos novos: a turma copia o triângulo projetado (ou desenha o próprio) e constrói; a conferência é feita no telão com “Ver tudo”.</li>
+</ol>
+<h3>Recursos de acessibilidade já embutidos</h3>
+<ul><li><b>Uma cor fixa por ferramenta</b> (mediatriz roxa, bissetriz verde-água, altura azul, mediana laranja): reduz a carga da memória de trabalho e ajuda alunos com TDAH e TEA a manter o foco no que muda.</li>
+<li><b>Passos curtos e numerados</b>, com um movimento de compasso por vez e ritmo ajustável (velocidade lenta).</li>
+<li><b>Fonte de alta legibilidade</b> (Atkinson Hyperlegible) e textos curtos — favorece alunos com dislexia.</li>
+<li><b>Investigue com a turma</b>: perguntas de previsão com resposta oculta, para recuperação ativa.</li></ul>
+<h3>Atalhos</h3>
+<p>→ ou espaço: próximo passo · ←: anterior · R: repetir animação · P: modo projeção. Passadores de slides (PageDown/PageUp) também funcionam. Os vértices dos triângulos e os pontos das ferramentas podem ser <b>arrastados</b> com o mouse ou, no tablet, com o dedo.</p>`
+};
+
+/* ---------- lista: medianas, baricentro e polígonos regulares ---------- */
+const GL='Lista: baricentro e polígonos';
+const fmtN=v=>{let s;if(Math.abs(v*3-Math.round(v*3))<1e-9&&Math.abs(v-Math.round(v))>1e-9)s=`${Math.round(Math.abs(v)*3)}/3`;else s=String(Math.round(Math.abs(v)*100)/100).replace('.',',');return(v<-1e-9?'−':'')+s};
+const cpt=(p)=>`(${fmtN(p[0])}; ${fmtN(p[1])})`;
+function angMark(c,p1,p2,r,label,role='angm'){const a=It.arcBt(c,r,p1,p2,0);a.role=role;return[a,It.txt(pol(c,r+24,(a.a0+a.a1)/2),label,role)]}
+const CO={a:{A:[7,2],B:[5,6],C:[0,1],r:[-1,8,-1,7]},b:{A:[-1,-2],B:[3,5],C:[4,-3],r:[-2,5,-4,6]},c:{A:[2,3],B:[-1,4],C:[-5,-1],r:[-6,3,-2,5]}};
+function cmap(k){const[x0,x1,y0,y1]=CO[k].r,u=Math.min(700/(x1-x0),480/(y1-y0)),ox=400-(x0+x1)/2*u,oy=280+(y0+y1)/2*u;return{x0,x1,y0,y1,m:(x,y)=>V(ox+x*u,oy-y*u)}}
+function apo(Pa,Pb,lab='a'){const m=mtz(Pa,Pb),Xo=dist(m.X,O0)>dist(m.Y,O0)?m.X:m.Y;
+ return{arcs:[...m.aA,...m.aB],ln:It.seg(Xo,add(O0,mul(nrm(sub(O0,Xo)),16)),'mtz'),
+  ap:[It.seg(O0,m.M,'res'),It.rt(m.M,O0,Pb),It.pt(m.M,'','res'),It.txt(add(lerp(O0,m.M,.5),mul(nrm(prp(sub(m.M,O0))),18)),lab,'apo')]}}
+const APO_TXT='O <b>apótema</b> liga o centro O ao <b>ponto médio</b> de um lado e é perpendicular a ele. Construa a mediatriz do lado: ela passa por O e pelo ponto médio.';
+const CIRC2=()=>[It.circ(O0,R),It.pt(O0,'O','ctr',V(16,18))];
+
+MODS.push(
+{id:'l5',g:GL,nav:'Baricentro no plano cartesiano',n:'L5',chip:'Lista · Questão 5',title:'Pontos médios e baricentro no plano cartesiano',
+ enun:'Represente o triângulo ABC no plano cartesiano, obtenha com régua e compasso os pontos médios de dois lados e localize o baricentro G.',type:'coord',nodrag:true,
+ presets:[['a','Item a'],['b','Item b'],['c','Item c']],defP:'a',cur:'a',
+ setP(k){this.cur=k;const c=cmap(k),d=CO[k];return{A:c.m(...d.A),B:c.m(...d.B),C:c.m(...d.C)}},
+ get pre(){return this.setP(this.cur||'a')},
+ build(P){const k=this.cur||'a',c=cmap(k),d=CO[k],g=[];
+  for(let x=Math.ceil(c.x0);x<=c.x1;x++){g.push(It.seg(c.m(x,c.y0),c.m(x,c.y1),x===0?'axis':'cgrid'));if(x)g.push(It.txt(add(c.m(x,0),V(0,16)),fmtN(x),'axl'))}
+  for(let y=Math.ceil(c.y0);y<=c.y1;y++){g.push(It.seg(c.m(c.x0,y),c.m(c.x1,y),y===0?'axis':'cgrid'));if(y)g.push(It.txt(add(c.m(0,y),V(-16,0)),fmtN(y),'axl'))}
+  g.push(It.txt(add(c.m(0,0),V(-12,14)),'0','axl'));
+  const m1=[(d.B[0]+d.C[0])/2,(d.B[1]+d.C[1])/2],m2=[(d.A[0]+d.C[0])/2,(d.A[1]+d.C[1])/2],gg=[(d.A[0]+d.B[0]+d.C[0])/3,(d.A[1]+d.B[1]+d.C[1])/3];
+  const ma=mtz(P.B,P.C),mb=mtz(P.A,P.C),G=bary(P);
+  return[
+  {h:'Marcar os pontos e ligar',x:`Marque A${cpt(d.A)}, B${cpt(d.B)} e C${cpt(d.C)} e ligue os três pontos. Lembre: primeiro o x (horizontal), depois o y (vertical).`,it:[...g,...TRI(P)]},
+  {h:'Ponto médio de BC',x:`Com régua e compasso, o ponto médio vem da <b class="k-mtz">mediatriz</b> de BC (arcos de mesma abertura a partir de B e de C). Conferindo pela média das coordenadas: M₁ = ((x<sub>B</sub> + x<sub>C</sub>)/2; (y<sub>B</sub> + y<sub>C</sub>)/2) = <b>${cpt(m1)}</b>.`,it:[...ma.aA,...ma.aB,...ma.ptsXY,ma.short,It.pt(ma.M,'M₁','res')]},
+  {h:'1ª mediana: de A até M₁',x:'Ligue o vértice A ao ponto médio do lado oposto, M₁.',it:[It.seg(P.A,ma.M,'med')]},
+  {h:'Ponto médio de AC e 2ª mediana',x:`Mediatriz de AC: M₂ = <b>${cpt(m2)}</b>. Ligue B a M₂.`,it:[...mb.aA,...mb.aB,...mb.ptsXY,mb.short,It.pt(mb.M,'M₂','res'),It.seg(P.B,mb.M,'med')]},
+  {h:'Baricentro G',x:`As medianas se cruzam no baricentro. Conferindo pela média dos três vértices: G = ((x<sub>A</sub> + x<sub>B</sub> + x<sub>C</sub>)/3; (y<sub>A</sub> + y<sub>B</sub> + y<sub>C</sub>)/3) = <b>${cpt(gg)}</b>.${k==='c'?' A abscissa não é inteira: no desenho, G fica perto de −1,3.':''}`,it:[It.pt(G,'G','res')]}]},
+ inv:['Por que bastam duas medianas para achar G?','Porque as três medianas sempre se cruzam no mesmo ponto. A terceira serve só para conferir.']},
+
+{id:'l6',g:GL,nav:'O tesouro do pirata',n:'L6',chip:'Lista · Questão 6',title:'O tesouro do pirata',
+ enun:'A mangueira M é o baricentro do triângulo formado pelas árvores G e J e pelo abacateiro A, onde está o tesouro. Encontre A com régua e compasso.',type:'free',
+ pre:{G:V(110,380),J:V(690,470),M:V(385,330)},
+ ok:P=>{const Pm=mid(P.G,P.J),A=add(P.M,mul(sub(P.M,Pm),2));return dist(P.G,P.J)>320&&dist(P.M,Pm)>70&&dist(P.M,Pm)<150&&inBox(A,30)},
+ build(P){const m=mtz(P.G,P.J),Pm=m.M,v=sub(P.M,Pm),d=len(v),Q=add(P.M,v),A=add(Q,v);return[
+ {h:'O mapa',x:'Temos as árvores G e J e a mangueira M. Como M é o <b>baricentro</b>, ela está na mediana que sai do abacateiro A e vai até o <b>ponto médio de GJ</b>.',it:[It.vx(P.G,'G'),It.vx(P.J,'J'),It.vx(P.M,'M')]},
+ {h:'Ponto médio de GJ',x:'Trace GJ e construa sua <b class="k-mtz">mediatriz</b> (arcos de mesma abertura em G e em J). Ela corta GJ no ponto médio P.',it:[It.seg(P.G,P.J,'given'),...m.aA,...m.aB,...m.ptsXY,m.short,It.pt(Pm,'P','res')]},
+ {h:'Semirreta de P passando por M',x:'A mediana começa em P, passa por M e continua até o abacateiro. Trace a semirreta PM.',it:[It.ray(Pm,P.M,'medl')]},
+ {h:'Transportar PM duas vezes',x:'Pela razão 2 : 1, <b>MA = 2 · PM</b>. Abra o compasso com a medida PM e marque essa medida <b>duas vezes</b> sobre a semirreta, a partir de M.',it:[It.mark(P.M,d,Q),It.pt(Q,''),It.mark(Q,d,A),It.tk(Pm,P.M),It.tk(P.M,Q),It.tk(Q,A)]},
+ {h:'O tesouro',x:'O ponto obtido é o abacateiro <b>A</b>: ali está o tesouro. Confira: PA é o triplo de PM.<br><span class="warn">Erro comum: marcar MA = PM (razão 1 : 1).</span>',it:[It.seg(P.M,A,'med'),It.pt(A,'A','res')]}]},
+ inv:['Arraste as árvores. A razão entre MA e PM muda?','Nunca: MA é sempre o dobro de PM, porque o baricentro divide qualquer mediana na razão 2 : 1.']},
+
+{id:'l8',g:GL,nav:'Heptágono: centro, apótema e inscrita',n:'L8',chip:'Lista · Questão 8',title:'Centro, apótema e circunferência inscrita do heptágono',
+ enun:'O heptágono regular está desenhado. Obtenha o centro O, um apótema e a circunferência inscrita.',type:'poly',nsides:7,
+ build(){const nm=['E','D','C','B','A','G','F'],Q={};nm.forEach((n,i)=>Q[n]=pp(90-i*360/7));const ord=['A','B','C','D','E','F','G'];
+  const s1=apo(Q.A,Q.B),m2=mtz(Q.C,Q.D),X2=dist(m2.X,O0)>dist(m2.Y,O0)?m2.X:m2.Y,ap=R*Math.cos(Math.PI/7);return[
+ {h:'Polígono dado',x:'O centro de um polígono regular está à mesma distância de todos os vértices, então fica sobre a <b class="k-mtz">mediatriz</b> de cada lado.',it:[It.poly(ord.map(n=>Q[n]),'given'),...ord.map(n=>It.vx(Q[n],n))]},
+ {h:'Mediatriz de AB',x:'Arcos de mesma abertura (maior que a metade de AB) centrados em A e em B. A reta pelos cruzamentos é a mediatriz de AB.',it:[...s1.arcs,It.line(s1.ln.p,O0,'mtz')]},
+ {h:'Mediatriz de CD → centro O',x:'Repita no lado CD. O ponto onde as duas mediatrizes se cruzam é o <b>centro O</b>.',it:[...m2.aA,...m2.aB,It.line(X2,O0,'mtz'),It.pt(O0,'O','res',V(18,-16))]},
+ {h:'Apótema',x:'A mediatriz de AB já corta esse lado no ponto médio. O segmento de O até esse ponto é o <b>apótema a</b>, perpendicular ao lado.',it:s1.ap},
+ {h:'Circunferência inscrita',x:'Ponta seca em O e abertura igual ao apótema: a circunferência toca todos os lados nos seus pontos médios. É a <b>circunferência inscrita</b>.',it:[It.circ(O0,ap,'resc')]},
+ {h:'Por que o polígono já veio pronto?',x:'360° ÷ 7 ≈ 51,43° não é exato, e o heptágono regular <b>não pode ser construído</b> só com régua e compasso. Por isso a ficha traz o desenho e pede apenas centro, apótema e inscrita.',it:[]}]},
+ inv:['Em que pontos a circunferência inscrita toca os lados?','Nos pontos médios dos lados, que são exatamente os pés dos apótemas.']},
+
+{id:'l9',g:GL,nav:'Triângulo equilátero + apótema',n:'L9',chip:'Lista · Questão 9',title:'Triângulo equilátero inscrito e apótema',enun:'Construa o triângulo equilátero inscrito na circunferência e trace um apótema.',type:'poly',nsides:3,
+ build(){const p=[90,150,210,270,330,30].map(pp),T=[p[0],p[2],p[4]],Mb=mid(p[2],p[4]);return[
+ {h:'A ideia',x:'Ângulo central: <b>360° ÷ 3 = 120°</b>. O triângulo usa um ponto sim, um não, dos 6 pontos do hexágono.',it:CIRC2()},
+ {h:'Seis pontos com abertura = raio',x:'Abra o compasso com a medida do raio. Ponta seca num ponto da circunferência, marque o próximo; ponta seca nele, marque o seguinte, até completar 6 pontos.',it:[...p.map((q,i)=>It.mark(q,R,p[(i+1)%6])),...p.map(q=>PV(q,''))]},
+ {h:'Ligar um sim, um não',x:'Ligue os pontos alternados: está pronto o <b class="k-res">triângulo equilátero</b>.',it:[It.poly(T),PV(T[0],'A'),PV(T[1],'B'),PV(T[2],'C')]},
+ {h:'Apótema',x:'Prolongue o segmento de A até O: ele chega ao <b>ponto médio</b> do lado BC, formando 90°. O trecho de O até esse ponto é o <b>apótema</b>.',it:[It.seg(T[0],add(Mb,V(0,26)),'aux'),It.seg(O0,Mb,'res'),It.rt(Mb,O0,T[2]),It.pt(Mb,'M','res'),It.txt(add(lerp(O0,Mb,.5),V(18,0)),'a','apo')]},
+ {h:'Curiosidade',x:'O apótema do triângulo equilátero inscrito mede <b>metade do raio</b>: a = R/2.',it:[]}]},
+ inv:['Se o raio mede 6 cm, quanto mede o apótema?','3 cm, a metade do raio.']},
+
+{id:'l10',g:GL,nav:'Quadrado + apótema',n:'L10',chip:'Lista · Questão 10',title:'Quadrado inscrito e apótema',enun:'Construa o quadrado inscrito na circunferência e trace um apótema.',type:'poly',nsides:4,
+ build(){const A=pp(0),B=pp(90),C=pp(180),D=pp(270),r=R*1.25,h=Math.sqrt(r*r-R*R),X=V(O0.x,O0.y-h),Y=V(O0.x,O0.y+h),Xb=add(A,sub(B,O0)),Mab=mid(A,B);return[
+ {h:'A ideia',x:'Ângulo central: <b>360° ÷ 4 = 90°</b>. Duas diagonais perpendiculares que se cortam ao meio formam um quadrado.',it:CIRC2()},
+ {h:'Um diâmetro',x:'Trace um diâmetro: pontas A e C.',it:[It.seg(out(C,10),out(A,10),'aux'),PV(A,'A'),PV(C,'C')]},
+ {h:'Mediatriz do diâmetro',x:'Arcos de mesma abertura (maior que o raio) centrados em A e em C. A mediatriz passa por O e marca B e D: um segundo diâmetro, perpendicular ao primeiro.',it:[It.mark(A,r,X),It.mark(A,r,Y),It.mark(C,r,X),It.mark(C,r,Y),It.seg(out(B),out(D),'mtz'),It.rt(O0,A,B),PV(B,'B'),PV(D,'D')]},
+ {h:'Ligar os vértices',x:'Ligue A, B, C e D: <b class="k-res">quadrado inscrito</b>.',it:[It.poly([A,B,C,D])]},
+ {h:'Apótema',x:'Bissetriz do ângulo reto AÔB: arcos de abertura igual ao raio centrados em A e em B se cruzam fora da circunferência. A reta de O até esse cruzamento corta AB no ponto médio: de O até ele está o <b>apótema</b>.',it:[It.mark(A,R,Xb),It.mark(B,R,Xb),It.pt(Xb,''),It.seg(O0,Xb,'bis'),It.seg(O0,Mab,'res'),It.rt(Mab,O0,B),It.pt(Mab,'','res'),It.txt(add(lerp(O0,Mab,.5),V(14,14)),'a','apo')]}]},
+ inv:['O apótema do quadrado é metade de quê?','Do lado: a = ℓ/2. Em função do raio, a = R√2/2.']},
+
+{id:'l11',g:GL,nav:'Hexágono + apótema',n:'L11',chip:'Lista · Questão 11',title:'Hexágono regular inscrito e apótema',enun:'Construa o hexágono regular inscrito na circunferência e trace um apótema.',type:'poly',nsides:6,
+ build(){const p=[0,60,120,180,240,300].map(pp),L='ABCDEF',s=apo(p[0],p[1]);return[
+ {h:'A ideia',x:'Com abertura igual ao raio, cada arco marca um ângulo central de <b>60°</b>, porque os triângulos formados são equiláteros.',it:CIRC2()},
+ {h:'Ponta seca em A',x:'Abra o compasso com a medida do raio. Ponta seca em A: o arco marca B na circunferência.',it:[PV(p[0],'A'),It.mark(p[0],R,p[1]),PV(p[1],'B')]},
+ {h:'Continue até voltar a A',x:'Ponta seca em B, marque C; em C, marque D; e assim por diante. A sexta marca cai exatamente sobre A.',it:[...[1,2,3,4,5].flatMap(i=>[It.mark(p[i],R,p[(i+1)%6]),PV(p[(i+1)%6],L[(i+1)%6])])]},
+ {h:'Ligar os 6 pontos',x:'Ligue A-B-C-D-E-F: <b class="k-res">hexágono regular</b>. Lado = raio.',it:[It.poly(p)]},
+ {h:'Apótema',x:APO_TXT+' Aqui, a mediatriz do lado AB.',it:[...s.arcs,s.ln,...s.ap]}]},
+ inv:['Por que o lado do hexágono é igual ao raio?','Cada lado forma com o centro um triângulo equilátero: os três lados medem R.']},
+
+{id:'l12',g:GL,nav:'Octógono + apótema',n:'L12',chip:'Lista · Questão 12',title:'Octógono regular inscrito e apótema',enun:'Construa o octógono regular inscrito na circunferência e trace um apótema.',type:'poly',nsides:8,
+ build(){const p=[0,45,90,135,180,225,270,315].map(pp),r=R*1.25,h=Math.sqrt(r*r-R*R),X1=V(O0.x,O0.y-h),Y1=V(O0.x,O0.y+h),X=add(p[0],sub(p[2],O0)),Y=add(p[2],sub(p[4],O0)),s=apo(p[0],p[1]);return[
+ {h:'A ideia',x:'<b>360° ÷ 8 = 45°</b>. Dividir ao meio (bissetriz) os ângulos retos do quadrado gera ângulos centrais de 45°.',it:CIRC2()},
+ {h:'Dois diâmetros perpendiculares',x:'Como no quadrado: um diâmetro e a sua mediatriz.',it:[It.seg(out(p[4],10),out(p[0],10),'aux'),It.mark(p[0],r,X1),It.mark(p[0],r,Y1),It.mark(p[4],r,X1),It.mark(p[4],r,Y1),It.seg(out(p[2]),out(p[6]),'mtz'),It.rt(O0,p[0],p[2]),...[0,2,4,6].map(i=>PV(p[i],''))]},
+ {h:'Bissetrizes dos ângulos retos',x:'Arcos de abertura igual ao raio, centrados nas pontas dos diâmetros, se cruzam fora da circunferência. As retas de O até esses cruzamentos, prolongadas, marcam mais 4 pontos.',it:[It.mark(p[0],R,X),It.mark(p[2],R,X),It.seg(X,out(p[5]),'bis'),It.mark(p[2],R,Y),It.mark(p[4],R,Y),It.seg(Y,out(p[7]),'bis'),...[1,3,5,7].map(i=>PV(p[i],''))]},
+ {h:'Ligar os 8 pontos',x:'<b class="k-res">Octógono regular</b>.',it:[It.poly(p)]},
+ {h:'Apótema',x:APO_TXT,it:[...s.arcs,s.ln,...s.ap]}]},
+ inv:['Que construção “dobra” o número de lados de 4 para 8?','A bissetriz dos ângulos centrais: 90° ÷ 2 = 45°.']},
+
+{id:'l13',g:GL,nav:'Dodecágono + apótema',n:'L13',chip:'Lista · Questão 13',title:'Dodecágono regular inscrito e apótema',enun:'Construa o dodecágono regular inscrito na circunferência e trace um apótema.',type:'poly',nsides:12,
+ build(){const p=[...Array(12)].map((_,i)=>pp(i*30)),r=R*1.25,h=Math.sqrt(r*r-R*R),X1=V(O0.x,O0.y-h),Y1=V(O0.x,O0.y+h),s=apo(p[0],p[1]);return[
+ {h:'A ideia',x:'Combinamos <b>90°</b> (diâmetros perpendiculares) com <b>60°</b> (abertura igual ao raio): as diferenças geram ângulos de 30° = 360° ÷ 12.',it:CIRC2()},
+ {h:'Dois diâmetros perpendiculares',x:'Um diâmetro e a sua mediatriz: 4 pontos na circunferência.',it:[It.seg(out(p[6],10),out(p[0],10),'aux'),It.mark(p[0],r,X1),It.mark(p[0],r,Y1),It.mark(p[6],r,X1),It.mark(p[6],r,Y1),It.seg(out(p[3]),out(p[9]),'mtz'),...[0,3,6,9].map(i=>PV(p[i],''))]},
+ {h:'Abertura = raio nos 4 pontos',x:'Com abertura igual ao raio, ponta seca em cada um dos 4 pontos: dois arcos na circunferência, um de cada lado. Surgem mais 8 pontos, a 30° um do outro.',it:[...[0,3,6,9].flatMap(i=>[It.mark(p[i],R,p[(i+2)%12]),It.mark(p[i],R,p[(i+10)%12])]),...[1,2,4,5,7,8,10,11].map(i=>PV(p[i],''))]},
+ {h:'Ligar os 12 pontos',x:'<b class="k-res">Dodecágono regular</b>.',it:[It.poly(p)]},
+ {h:'Apótema',x:APO_TXT,it:[...s.arcs,s.ln,...s.ap]}]},
+ inv:['Quais ângulos se combinam para chegar a 30°?','90° − 60° = 30°: o ponto marcado pelo raio a partir de uma ponta do diâmetro fica a 30° da ponta vizinha.']},
+
+{id:'l14',g:GL,nav:'Eneágono a partir de 100°',n:'L14',chip:'Lista · Questão 14',title:'Eneágono regular a partir do ângulo de 100°',enun:'Com o ângulo AÔB = 100° dado, construa o eneágono regular inscrito.',type:'poly',nsides:9,
+ build(){const A=pp(0),B=pp(100),C=pp(60),p=[...Array(9)].map((_,i)=>pp(60+i*40)),ch=dist(p[0],p[1]);return[
+ {h:'Ângulo dado: 100°',x:'O ângulo central do eneágono é <b>360° ÷ 9 = 40°</b>, e <b>40° = 100° − 60°</b>. O ângulo de 60° sai do compasso.',it:[...CIRC2(),It.seg(O0,A,'given'),It.seg(O0,B,'given'),PV(A,'A'),PV(B,'B'),...angMark(O0,A,B,38,'100°','angd')]},
+ {h:'60° com o compasso',x:'Ponta seca em A, abertura igual ao raio: o arco corta a circunferência em C. O triângulo OAC é equilátero, então AÔC = <b>60°</b>.',it:[It.mark(A,R,C),It.seg(O0,C,'aux'),PV(C,'C'),...angMark(O0,A,C,100,'60°','angg')]},
+ {h:'Sobra 40°: o lado',x:'CÔB = 100° − 60° = <b>40°</b>. A corda CB é o <b>lado do eneágono</b>.',it:[It.seg(C,B,'res'),...angMark(O0,C,B,145,'40°')]},
+ {h:'Transportar CB 9 vezes',x:'Abra o compasso com a medida CB e transporte essa medida ao longo da circunferência, ponto a ponto, até voltar a C.',it:[...p.slice(1).flatMap((q,i)=>[It.mark(q,ch,p[(i+2)%9]),PV(p[(i+2)%9],'')])]},
+ {h:'Ligar os 9 pontos',x:'<b class="k-res">Eneágono regular</b>.<br><span class="warn">Se a última marca não fechar em C, a abertura do compasso mudou: ajuste e refaça.</span>',it:[It.poly(p)]}]},
+ inv:['Por que não basta medir 40° com o transferidor?','Na prova o transferidor é proibido, e a medida “no olho” acumula erro nas 9 marcações. Com 100° − 60°, o ângulo sai exato.']},
+
+{id:'l15',g:GL,nav:'Pentágono a partir de 18°',n:'L15',chip:'Lista · Questão 15',title:'Pentágono regular a partir do ângulo de 18°',enun:'Com o ângulo AÔB = 18° dado, construa o pentágono regular inscrito.',type:'poly',nsides:5,
+ build(){const A=pp(0),B=pp(18),A2=pp(180),D=pp(90),r=R*1.25,h=Math.sqrt(r*r-R*R),X=V(O0.x,O0.y-h),p=[0,1,2,3,4].map(i=>pp(90+i*72)),ch=dist(p[0],p[1]);return[
+ {h:'Ângulo dado: 18°',x:'O ângulo central do pentágono é <b>360° ÷ 5 = 72°</b>, e <b>72° = 90° − 18°</b>.',it:[...CIRC2(),It.seg(O0,A,'given'),It.seg(O0,B,'given'),PV(A,'A'),PV(B,'B'),...angMark(O0,A,B,70,'18°','angd')]},
+ {h:'90° com a mediatriz',x:'Prolongue OA até A′ (diâmetro AA′) e construa a <b class="k-mtz">mediatriz</b> de AA′: ela corta a circunferência em D, com AÔD = <b>90°</b>.',it:[It.seg(O0,out(A2,10),'aux'),PV(A2,'A′'),It.mark(A,r,X),It.mark(A2,r,X),It.seg(O0,out(D,18),'mtz'),It.rt(O0,A,D),PV(D,'D')]},
+ {h:'Sobra 72°: o lado',x:'BÔD = 90° − 18° = <b>72°</b>. A corda BD é o <b>lado do pentágono</b>.',it:[It.seg(B,D,'res'),...angMark(O0,B,D,110,'72°')]},
+ {h:'Transportar BD 5 vezes',x:'Com o compasso na abertura BD, transporte essa medida ao longo da circunferência a partir de D.',it:[...[0,1,2,3].flatMap(i=>[It.mark(p[i],ch,p[i+1]),PV(p[i+1],'')])]},
+ {h:'Ligar os 5 pontos',x:'<b class="k-res">Pentágono regular</b>. Repare que B é um dos vértices.',it:[It.poly(p)]}]},
+ inv:['E o próprio ângulo de 18°: que polígono regular ele daria?','360° ÷ 18° = 20: o icoságono regular, de 20 lados.']}
+);
+
+/* ---------- prova: projeções ortogonais ---------- */
+const GP='Prova: projeções ortogonais',PJ={A:V(310,80),B:V(695,500),C:V(150,400)};
+const sideLab=(P,a,b,t)=>It.txt(add(mid(a,b),mul(nrm(sub(mid(a,b),bary(P))),28)),t,'projl');
+MODS.push(
+{id:'pa',g:GP,nav:'C′: projeção do vértice C',n:'P·a',chip:'Prova · Questão 1a · valor 0,3',title:'C′, projeção ortogonal do vértice C sobre o lado AB',
+ enun:'Utilizar régua e compasso para obter o ponto C′, projeção ortogonal do vértice C sobre o lado AB.',type:'tri',pre:PJ,
+ build(P){const h=perpF(P.C,P.A,P.B),k=kind(P);return[
+ {h:'Entender o pedido',x:'A <b>projeção ortogonal</b> de um ponto sobre uma reta é o <b>pé da perpendicular</b> que sai do ponto e chega à reta. Então C′ é o ponto onde a perpendicular por C encontra AB.',it:TRI(P)},
+ ...(h.out?[{h:'Prolongar AB',x:`O ângulo em ${k.mx} é obtuso: o pé da perpendicular cai fora do lado. Prolongue AB com a régua (tracejado).`,it:[It.line(P.A,P.B,'prol')]}]:[]),
+ {h:'Ponta seca em C',x:'Abertura <b>maior</b> que a distância de C até AB: o arco corta a reta AB em D₁ e D₂.',it:[...h.a1,...h.p1]},
+ {h:'Ponta seca em D₁ e em D₂',x:'<b>Mesma abertura</b> nos dois (maior que a metade de D₁D₂): os arcos se cruzam em E.',it:[...h.a2,It.pt(h.E,'E')]},
+ {h:'A perpendicular e o ponto C′',x:'A reta CE é perpendicular a AB. O ponto em que ela corta AB é a <b class="k-res">projeção ortogonal C′</b>.<br><span class="warn">A resposta é o <b>ponto</b> C′, marcado e nomeado: só traçar a reta não basta.</span>',it:[It.line(P.C,h.E,'alt'),h.rt,It.pt(h.F,'C′','res')]}]},
+ inv:['Clique em “Obtusângulo” algumas vezes. Quando C′ cai fora do lado AB?','Quando o ângulo Â ou o ângulo B̂ é obtuso: aí C′ fica no prolongamento de AB.']},
+{id:'pb',g:GP,nav:'p: projeção do lado AC sobre AB',n:'P·b',chip:'Prova · Questão 1b · valor 0,8',title:'p, projeção ortogonal do lado AC sobre o lado AB',
+ enun:'Utilizar régua e compasso para obter o segmento p, projeção ortogonal do lado AC sobre o lado AB.',type:'tri',pre:PJ,
+ build(P){const h=perpF(P.C,P.A,P.B),F=h.F;return[
+ {h:'Entender o pedido',x:'Projetar um <b>segmento</b> sobre uma reta é projetar as suas <b>duas extremidades</b> e ligar as projeções. O lado AC tem extremidades A e C; a reta de destino é AB.',it:[...TRI(P),It.seg(P.A,P.C,'projo')]},
+ {h:'Projeção de A',x:'A já está sobre AB: a projeção de A é o <b>próprio A</b>.',it:[It.pt(P.A,'','res')]},
+ {h:'Projeção de C: o ponto C′',x:`É a construção do item a: ponta seca em C, arco cortando AB; dos dois cortes, arcos de mesma abertura; reta de C ao cruzamento. Ela corta AB em C′.${h.out?' (Aqui foi preciso prolongar AB.)':''}`,it:[...(h.out?[It.line(P.A,P.B,'prol')]:[]),...h.a1,...h.a2,It.pt(h.E,''),It.line(P.C,h.E,'alt'),h.rt,It.pt(F,'C′','res')]},
+ {h:'O segmento p',x:`Ligando as projeções das extremidades: <b class="k-res">p = AC′</b>.${h.out?' Como o ângulo Â é obtuso, p fica sobre o prolongamento de AB.':''}<br><span class="warn">Erro comum: chamar de p a altura CC′. A projeção fica sempre <b>sobre</b> o lado AB.</span>`,it:[It.seg(P.A,F,'proj'),sideLab(P,P.A,F,'p')]}]},
+ inv:['Clique em “Retângulo” até sair um triângulo retângulo em C. Que relação liga AC, AB e p?','AC² = AB · p: o quadrado de um cateto é igual à hipotenusa vezes a projeção desse cateto (relação métrica do triângulo retângulo).']},
+{id:'pc',g:GP,nav:'q: projeção do lado AB sobre BC',n:'P·c',chip:'Prova · Questão 1c · valor 0,8',title:'q, projeção ortogonal do lado AB sobre o lado BC',
+ enun:'Utilizar régua e compasso para obter o segmento q, projeção ortogonal do lado AB sobre o lado BC.',type:'tri',pre:PJ,
+ build(P){const h=perpF(P.A,P.B,P.C),F=h.F;return[
+ {h:'Entender o pedido',x:'Agora o segmento projetado é o lado <b>AB</b> e a reta de destino é <b>BC</b>. Projete as duas extremidades, A e B, sobre BC.',it:[...TRI(P),It.seg(P.A,P.B,'projo')]},
+ {h:'Projeção de B',x:'B já está sobre BC: a projeção de B é o <b>próprio B</b>.',it:[It.pt(P.B,'','res')]},
+ {h:'Projeção de A: o ponto A′',x:`Perpendicular por A até a reta BC: ponta seca em A, arco cortando BC em dois pontos; deles, dois arcos de mesma abertura; ligue A ao cruzamento. O pé da perpendicular é A′.${h.out?' (Aqui foi preciso prolongar BC.)':''}`,it:[...(h.out?[It.line(P.B,P.C,'prol')]:[]),...h.a1,...h.a2,It.pt(h.E,''),It.line(P.A,h.E,'alt'),h.rt,It.pt(F,'A′','res')]},
+ {h:'O segmento q',x:'Ligando as projeções: <b class="k-res">q = BA′</b>, sobre o lado BC.<br><span class="warn">Atenção à ordem do enunciado: “AB sobre BC” — o lado projetado é AB e o lado que recebe a projeção é BC.</span>',it:[It.seg(P.B,F,'proj'),sideLab(P,P.B,F,'q')]}]},
+ inv:['Em que triângulo a projeção q seria o próprio lado BC inteiro?','Quando o ângulo Ĉ é reto: aí a perpendicular por A cai exatamente em C, e A′ = C.']}
+);
+
+/* ---------- atividade nº 5: divisão da circunferência ---------- */
+const GA='Atividade nº 5: divisão da circunferência',byId=id=>MODS.find(m=>m.id===id);
+MODS.push(
+{id:'a5q1',g:GA,nav:'Apótema do octógono',n:'A5·1',chip:'Atividade 5 · Questão 1',title:'Um dos apótemas do octógono regular inscrito',
+ enun:'Utilizar régua e compasso para construir um dos apótemas de um polígono regular de 8 lados inscrito na circunferência de centro O.',type:'poly',nsides:8,
+ build(){const p=[0,45,90,135,180,225,270,315].map(pp),A=p[0],B=p[1],C=p[2],E=p[4],r=R*1.25,h=Math.sqrt(r*r-R*R),X1=V(O0.x,O0.y-h),Y1=V(O0.x,O0.y+h),X=add(A,sub(C,O0)),s=apo(A,B);return[
+ {h:'A ideia',x:'Ângulo central do octógono: <b>360° ÷ 8 = 45°</b>. Para traçar <b>um</b> apótema não é preciso desenhar o polígono inteiro: basta <b>um lado</b>, ou seja, dois vértices vizinhos a 45° um do outro.',it:CIRC2()},
+ {h:'Dois diâmetros perpendiculares (90°)',x:'Trace um diâmetro (pontas A e E). Arcos de mesma abertura, maior que o raio, centrados em A e em E: a mediatriz passa por O e marca C, com AÔC = 90°.',it:[It.seg(out(E,10),out(A,10),'aux'),PV(A,'A'),PV(E,'E'),It.mark(A,r,X1),It.mark(A,r,Y1),It.mark(E,r,X1),It.mark(E,r,Y1),It.seg(O0,out(C,18),'mtz'),It.rt(O0,A,C),PV(C,'C')]},
+ {h:'Bissetriz de AÔC → vértice B (45°)',x:'Ponta seca em A e em C, abertura igual ao raio: os arcos se cruzam fora da circunferência. A reta de O até esse cruzamento divide o ângulo reto ao meio e marca B, com AÔB = <b>45°</b>.',it:[It.mark(A,R,X),It.mark(C,R,X),It.pt(X,''),It.seg(O0,X,'bis'),PV(B,'B')]},
+ {h:'O lado AB',x:'A corda AB é um lado do octógono regular.',it:[It.seg(A,B,'given')]},
+ {h:'O apótema',x:'Construa a <b class="k-mtz">mediatriz</b> de AB (arcos de mesma abertura em A e em B). Ela passa por O e corta AB no ponto médio M. O segmento OM é o <b class="k-res">apótema</b>, perpendicular ao lado.<br><span class="note">Outra forma: bissetriz do ângulo AÔB (22,5°).</span>',it:[...s.arcs,s.ln,...s.ap]},
+ {h:'Conferência',x:'Se continuasse, as mesmas construções dariam os 8 vértices. Todos os apótemas têm a mesma medida.',it:[It.poly(p,'aux')]}]},
+ inv:['Quantos apótemas tem o octógono? Como eles se comparam?','Oito, todos com a mesma medida. Cada um é o raio da circunferência inscrita no octógono.']},
+{...byId('l14'),id:'a5q2',g:GA,n:'A5·2',chip:'Atividade 5 · Questão 2',enun:'Utilizando régua e compasso, apresentar um eneágono regular inscrito na circunferência de centro O, a partir do ângulo de 100° dado.'},
+{...byId('l15'),id:'a5q3',g:GA,n:'A5·3',chip:'Atividade 5 · Questão 3',enun:'Utilizando régua e compasso, apresentar um pentágono regular inscrito na circunferência de centro O, a partir do ângulo de 18° dado.'},
+{...byId('l13'),id:'a5q4',g:GA,n:'A5·4',chip:'Atividade 5 · Questão 4',enun:'Utilizando régua e compasso, apresentar um dodecágono regular inscrito na circunferência de centro O (o último passo mostra também um apótema).'}
+);
+
+/* ---------- triângulos aleatórios ---------- */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function randTri(type){for(let n=0;n<500;n++){let a;
+ if(type==='acu'){a=[rand(42,80),rand(42,80)];a.push(180-a[0]-a[1]);if(a[2]<42||a[2]>80)continue}
+ else if(type==='ret'){const o=rand(30,60);a=[90,o,90-o]}else{const ob=rand(100,120),o=rand(24,180-ob-24);a=[ob,o,180-ob-o]}
+ a=shuffle(a).map(d=>d*Math.PI/180);const ac=Math.sin(a[1])/Math.sin(a[2]);
+ let T={A:V(0,0),B:V(1,0),C:V(ac*Math.cos(a[0]),-ac*Math.sin(a[0]))};const th=rand(-.45,.45),fl=Math.random()<.5?-1:1;
+ for(const k in T){const p=T[k];T[k]=V(fl*(p.x*Math.cos(th)-p.y*Math.sin(th)),p.x*Math.sin(th)+p.y*Math.cos(th))}
+ if(T.C.y>T.A.y&&T.C.y>T.B.y){for(const k in T)T[k]=V(T[k].x,-T[k].y)}
+ const key=[T.A,T.B,T.C,circum(T),ortho(T)];if(key.some(p=>!p))continue;
+ const xs=key.map(p=>p.x),ys=key.map(p=>p.y),bw=Math.max(...xs)-Math.min(...xs),bh=Math.max(...ys)-Math.min(...ys);
+ const lng=Math.max(dist(T.A,T.B),dist(T.B,T.C),dist(T.A,T.C));let s=Math.min((W-110)/bw,(H-100)/bh,600/lng);if(s*lng<330)continue;
+ const cx=(Math.max(...xs)+Math.min(...xs))/2,cy=(Math.max(...ys)+Math.min(...ys))/2;
+ for(const k in T)T[k]=V(W/2+(T[k].x-cx)*s,H/2+(T[k].y-cy)*s);return T}
+ return null}
+function randFree(m){for(let n=0;n<800;n++){const P={};for(const k in m.pre)P[k]=V(rand(90,W-90),rand(80,H-80));if(m.ok(P))return P}return null}
+
+/* ---------- desenho ---------- */
+let ctr=V(400,280);
+const autoOff=p=>{const d=sub(p,ctr);return len(d)<4?V(15,-17):mul(nrm(d),21)};
+const dur=it=>({arc:.55,circ:1.1,line:.6,ray:.6,seg:.5,poly:1.1}[it.t]||.2);
+const Lc=(c,a,b)=>`<line ${c} x1="${f(a.x)}" y1="${f(a.y)}" x2="${f(b.x)}" y2="${f(b.y)}"/>`;
+const ghost=(c,e)=>`<g class="ghost">${Lc('',c,e)}<circle cx="${f(c.x)}" cy="${f(c.y)}" r="3.5"/><circle cx="${f(e.x)}" cy="${f(e.y)}" r="3"/></g>`;
+function arcPath(c,r,a0,a1){const s=pol(c,r,a0),e=pol(c,r,a1),d=a1-a0;return `M${xy(s)}A${f(r)} ${f(r)} 0 ${Math.abs(d)>Math.PI?1:0} ${d>0?1:0} ${xy(e)}`}
+function draw(it,k,g){if(k<=0)return'';const c=`class="${it.role||''}"`;
+ switch(it.t){
+ case'arc':{const a1=it.a0+(it.a1-it.a0)*k;return `<path ${c} d="${arcPath(it.c,it.r,it.a0,a1)}"/>`+(g&&k<1?ghost(it.c,pol(it.c,it.r,a1)):'')}
+ case'circ':{if(k>=1)return `<circle ${c} cx="${f(it.c.x)}" cy="${f(it.c.y)}" r="${f(it.r)}"/>`;const a0=-Math.PI/2,a1=a0+2*Math.PI*k*.9999;return `<path ${c} style="fill:none" d="${arcPath(it.c,it.r,a0,a1)}"/>`+(g?ghost(it.c,pol(it.c,it.r,a1)):'')}
+ case'line':case'ray':{const s=clip(it.p,it.q,it.t==='ray');if(!s)return'';if(it.t==='ray')return Lc(c,s[0],lerp(s[0],s[1],k));const o=inBox(it.p)?it.p:mid(s[0],s[1]);return Lc(c,lerp(o,s[0],k),lerp(o,s[1],k))}
+ case'seg':return Lc(c,it.p,lerp(it.p,it.q,k));
+ case'pt':{const o=it.off||autoOff(it.p),r=it.role==='vx'?6.5:it.role==='aux'?3.2:it.role==='res'?5.5:4.5;
+  return `<g style="opacity:${k}"><circle class="p-${it.role}" cx="${f(it.p.x)}" cy="${f(it.p.y)}" r="${r}"/>${it.label?`<text class="lb ${it.role}" x="${f(it.p.x+o.x)}" y="${f(it.p.y+o.y)}">${it.label}</text>`:''}</g>`}
+ case'txt':return `<text class="lb ln ${it.role}" style="opacity:${k}" x="${f(it.p.x)}" y="${f(it.p.y)}">${it.text}</text>`;
+ case'rt':{const s=13,a=add(it.at,mul(it.u,s)),b=add(a,mul(it.v,s)),d=add(it.at,mul(it.v,s));return `<path class="rt" style="opacity:${k}" d="M${xy(a)}L${xy(b)}L${xy(d)}"/>`}
+ case'tk':{const m=mid(it.p,it.q),u=nrm(sub(it.q,it.p)),n=prp(u);let o='';for(let i=0;i<it.n;i++){const c0=add(m,mul(u,(i-(it.n-1)/2)*6));o+=Lc('class="tk"',add(c0,mul(n,8)),sub(c0,mul(n,8)))}return `<g style="opacity:${k}">${o}</g>`}
+ case'poly':{const n=it.pts.length,m=k*n;let d=`M${xy(it.pts[0])}`;for(let i=1;i<=Math.floor(m)&&i<=n;i++)d+=`L${xy(it.pts[i%n])}`;if(m<n){const i=Math.floor(m);d+=`L${xy(lerp(it.pts[i%n],it.pts[(i+1)%n],m-i))}`}else d+='Z';return `<path ${c} ${k>=1?'':'style="fill:none"'} d="${d}"/>`}}
+ return''}
+
+/* ---------- estado e interface ---------- */
+const $=s=>document.querySelector(s),svg=$('#svg'),Lold=$('#Lold'),Lcur=$('#Lcur'),Lpts=$('#Lpts'),Lh=$('#Lh');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,coarse=matchMedia('(pointer: coarse)').matches;
+let M=null,P=null,steps=[],cur=0,raf=0,speed=1,preset='prova';
+const isP=it=>it.t==='pt'||it.t==='txt';
+function render(anim){cancelAnimationFrame(raf);const old=steps.slice(0,cur).flatMap(s=>s.it),now=steps[cur].it;
+ Lold.innerHTML=old.filter(x=>!isP(x)).map(x=>draw(x,1)).join('');const oldP=old.filter(isP).map(x=>draw(x,1)).join('');
+ const paint=(ks,g)=>{Lcur.innerHTML=now.map((x,i)=>isP(x)?'':draw(x,ks[i],g)).join('');Lpts.innerHTML=oldP+now.map((x,i)=>isP(x)?draw(x,ks[i]):'').join('')};
+ drawHandles();
+ if(!anim||reduce){paint(now.map(()=>1));return}
+ let t=0;const win=now.map(x=>{const d=dur(x)/speed,w=[t,t+d];t+=isP(x)?d:d*.92;return w}),T=t,st=performance.now();
+ const loop=ts=>{const e=(ts-st)/1000;paint(win.map(([a,b])=>clamp((e-a)/(b-a),0,1)),true);if(e<T)raf=requestAnimationFrame(loop);else paint(now.map(()=>1))};
+ raf=requestAnimationFrame(loop)}
+function drawHandles(){Lh.innerHTML=(M.type==='poly'||M.nodrag)?'':Object.keys(P).map(k=>`<circle class="hdl${drag===k?' on':''}" data-k="${k}" cx="${f(P[k].x)}" cy="${f(P[k].y)}" r="${coarse?34:20}"><title>Arraste</title></circle>`).join('')}
+function rebuild(){steps=M.build(P);cur=Math.min(cur,steps.length-1);
+ ctr=M.type==='poly'?O0:M.type==='tri'?bary(P):(()=>{const v=Object.values(P);return V(v.reduce((s,p)=>s+p.x,0)/v.length,v.reduce((s,p)=>s+p.y,0)/v.length)})();
+ info()}
+function info(){let t='';if(M.type==='tri'){const k=kind(P),nm={acu:'acutângulo',ret:'retângulo',obt:'obtusângulo'}[k.t];
+ t=`Triângulo ${nm}: Â ≈ ${Math.round(k.a.A)}°, B̂ ≈ ${Math.round(k.a.B)}°, Ĉ ≈ ${Math.round(k.a.C)}°. <span class="note">(Ângulos só para conferência — na prova não se mede.) ${coarse?'Arraste os vértices com o dedo.':'Arraste os vértices.'}</span>`}
+ else if(M.type==='poly')t=`Ângulo central: 360° ÷ ${M.nsides} = ${String(Math.round(36000/M.nsides)/100).replace('.',',')}°${M.nsides===7?' (aproximado)':''}`;
+ else if(M.type==='coord')t='Escolha o item a, b ou c. As coordenadas aparecem no texto de cada passo.';else t=coarse?'Arraste os pontos com o dedo para criar outros exemplos.':'Arraste os pontos para criar outros exemplos.';$('#info').innerHTML=t}
+function stepUI(){const s=steps[cur];$('#stepno').textContent=`Passo ${cur+1} de ${steps.length}`;$('#sh').textContent=s.h;$('#sx').innerHTML=s.x;
+ $('#prev').disabled=cur===0;$('#next').disabled=cur===steps.length-1;
+ $('#dots').innerHTML=steps.map((_,i)=>`<button class="${i===cur?'on':i<cur?'done':''}" data-i="${i}" aria-label="Passo ${i+1}">${i+1}</button>`).join('')}
+function go(i,anim=true){cur=clamp(i,0,steps.length-1);stepUI();render(anim)}
+function presetsUI(){const b=M.presets?M.presets:M.type==='tri'?[['prova',M.g==='Para ir além'?'Exemplo inicial':'Triângulo da prova'],['acu','Acutângulo'],['ret','Retângulo'],['obt','Obtusângulo']]:M.type==='free'?[['prova','Exemplo inicial'],['novo','Novo exemplo']]:[];
+ $('#presets').innerHTML=b.map(([k,l])=>`<button class="pbtn${k===preset?' on':''}" data-p="${k}">${l}</button>`).join('')}
+function open(id){const m=MODS.find(x=>x.id===id)||MODS[0];
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.id===m.id));
+ if(m.type==='panel'){$('#mod').hidden=true;const p=$('#panel');p.hidden=false;p.innerHTML=PANELS[m.id];M=null;cancelAnimationFrame(raf);return}
+ $('#panel').hidden=true;$('#mod').hidden=false;M=m;preset=m.defP||'prova';if(m.setP)m.cur=m.defP;
+ $('#chip').textContent=m.chip;$('#title').textContent=m.title;$('#enun').textContent=m.enun;
+ $('#invq').innerHTML=m.inv[0];$('#inva').innerHTML=m.inv[1];$('#inv').open=false;
+ P=m.pre?JSON.parse(JSON.stringify(m.pre)):{};cur=0;rebuild();presetsUI();go(0)}
+$('#nav').innerHTML=[...new Set(MODS.map(m=>m.g))].map(g=>`<h4>${g}</h4>`+MODS.filter(m=>m.g===g).map(m=>`<a href="#${m.id}" data-id="${m.id}"><small>${m.n}</small><span>${m.nav}</span></a>`).join('')).join('');
+const route=()=>open(location.hash.slice(1)||'mediatriz');
+addEventListener('hashchange',route);
+
+$('#next').onclick=()=>go(cur+1);$('#prev').onclick=()=>go(cur-1);$('#replay').onclick=()=>go(cur);$('#all').onclick=()=>go(steps.length-1,false);
+$('#dots').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
+$('#speed').onchange=e=>speed=+e.target.value;
+$('#presets').onclick=e=>{const b=e.target.closest('button');if(!b||!M)return;const k=b.dataset.p;let np=null;
+ if(M.setP)np=M.setP(k);else if(k==='prova')np=JSON.parse(JSON.stringify(M.pre));else if(M.type==='tri')np=randTri(k);else np=randFree(M);
+ if(!np)return;P=np;preset=k;rebuild();presetsUI();stepUI();render(false)};
+const toSvg=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const r=p.matrixTransform(svg.getScreenCTM().inverse());return V(r.x,r.y)};
+let drag=null;
+svg.addEventListener('touchstart',e=>{if(e.target.closest('.hdl'))e.preventDefault()},{passive:false});
+svg.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
+svg.addEventListener('pointerdown',e=>{const t=e.target.closest('.hdl');if(!t||!M)return;drag=t.dataset.k;t.classList.add('on');try{svg.setPointerCapture(e.pointerId)}catch(err){}e.preventDefault()});
+svg.addEventListener('pointermove',e=>{if(!drag)return;const p=toSvg(e),old=P[drag];P[drag]=V(clamp(p.x,15,W-15),clamp(p.y,15,H-15));
+ const ks=Object.keys(P);let bad=ks.some((a,i)=>ks.some((b,j)=>j>i&&dist(P[a],P[b])<40));
+ if(!bad&&M.type==='tri')bad=Math.abs(crs(sub(P.B,P.A),sub(P.C,P.A)))<6000;
+ if(!bad){try{rebuild();stepUI();render(false)}catch(err){bad=true}}
+ if(bad){P[drag]=old;rebuild()}
+ if(preset!=='livre'){preset='livre';presetsUI()}});
+['pointerup','pointercancel'].forEach(ev=>svg.addEventListener(ev,()=>{drag=null;drawHandles()}));
+const setProj=on=>{document.body.classList.toggle('proj',on);try{if(on&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}};
+$('#projBtn').onclick=()=>setProj(true);$('#exitProj').onclick=()=>setProj(false);
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('proj')});
+addEventListener('keydown',e=>{if(e.target.closest('select,input,textarea')||!M)return;const k=e.key;
+ if(k==='ArrowRight'||k===' '||k==='PageDown'){e.preventDefault();go(cur+1)}
+ else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(cur-1)}
+ else if(k==='r'||k==='R')go(cur);else if(k==='p'||k==='P')setProj(!document.body.classList.contains('proj'))});
+route();
+}
+</script>
+</body>
+</html>
